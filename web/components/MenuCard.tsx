@@ -91,7 +91,7 @@ export default function MenuCard({
         <div className="relative overflow-hidden" style={{ aspectRatio: '4 / 3' }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={`/api/uploads/${item.imagePath}`}
+            src={item.imagePath.startsWith('/') ? item.imagePath : `/api/uploads/${item.imagePath}`}
             alt={item.name}
             loading="lazy"
             width={640}

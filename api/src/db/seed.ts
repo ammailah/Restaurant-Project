@@ -2,6 +2,7 @@ import { readFile } from 'fs/promises'
 import path from 'path'
 import { eq } from 'drizzle-orm'
 import { Algorithm, hash } from '@node-rs/argon2'
+import { SAMPLE_MENU } from '@saltline/shared'
 import { db, pool } from './client'
 import {
   admin,
@@ -16,126 +17,6 @@ import {
 import { env } from '../env'
 import { newTotpSecret } from '../lib/totp'
 import { saveUploadedImage } from '../lib/images'
-
-// Sample menu for "The Salt Line" — prices in cents.
-const MENU: {
-  category: string
-  items: {
-    name: string
-    description: string
-    priceCents: number
-    image?: string
-    groups?: Record<string, { options: [string, number][] }>
-  }[]
-}[] = [
-  {
-    category: 'To Start',
-    items: [
-      {
-        name: 'Garlic Butter Prawns',
-        description: 'Six shell-on prawns, sizzling garlic butter, grilled sourdough.',
-        priceCents: 890,
-        image: 'prawns.jpg',
-      },
-      {
-        name: 'Chowder & Sourdough',
-        description: 'Creamy market-fish chowder, smoked paprika oil, torn sourdough.',
-        priceCents: 750,
-        image: 'chowder.jpg',
-      },
-      {
-        name: 'Calamari Fritti',
-        description: 'Lightly floured squid, lemon aioli, sea salt.',
-        priceCents: 820,
-        image: 'calamari.jpg',
-        groups: { 'Spice level': { options: [['Mild', 0], ['Medium', 0], ['Hot', 0]] } },
-      },
-    ],
-  },
-  {
-    category: 'From the Sea',
-    items: [
-      {
-        name: 'Grilled Sea Bass',
-        description: 'Whole fillet over coals, herb butter, charred lemon.',
-        priceCents: 1850,
-        image: 'sea-bass.jpg',
-        groups: { Size: { options: [['Regular', 0], ['Large', 500]] } },
-      },
-      {
-        name: 'Fish & Chips',
-        description: 'Beer-battered catch of the day, triple-cooked chips, mushy peas.',
-        priceCents: 1390,
-        image: 'fish-chips.jpg',
-        groups: { Size: { options: [['Regular', 0], ['Large', 400]] } },
-      },
-      {
-        name: 'Prawn Moqueca',
-        description: 'Coconut-tomato stew, peppers, steamed rice.',
-        priceCents: 1590,
-        groups: { 'Spice level': { options: [['Mild', 0], ['Medium', 0], ['Hot', 0]] } },
-      },
-    ],
-  },
-  {
-    category: 'From the Grill',
-    items: [
-      {
-        name: 'Herb Chicken',
-        description: 'Marinated half chicken, salsa verde, grilled lemon.',
-        priceCents: 1490,
-        groups: { 'Spice level': { options: [['Mild', 0], ['Medium', 0], ['Hot', 0]] } },
-      },
-      {
-        name: 'Coral Burger',
-        description: 'Smashed patty, coastal sauce, pickles, soft bun.',
-        priceCents: 1350,
-        image: 'burger.jpg',
-        groups: {
-          Size: { options: [['Regular', 0], ['Double', 450]] },
-          'Add-ons': { options: [['Cheddar', 150], ['Crispy onions', 100], ['Extra sauce', 0]] },
-        },
-      },
-    ],
-  },
-  {
-    category: 'Sides',
-    items: [
-      { name: 'Sea Salt Fries', description: 'Triple-cooked, flaky salt.', priceCents: 450 },
-      { name: 'Charred Corn', description: 'Lime butter, smoked chilli flakes.', priceCents: 390 },
-      { name: 'Leaf Salad', description: 'Soft herbs, lemon dressing.', priceCents: 420 },
-    ],
-  },
-  {
-    category: 'Sweet',
-    items: [
-      {
-        name: 'Key Lime Tart',
-        description: 'Sharp lime curd, torched meringue.',
-        priceCents: 590,
-        image: 'tart.jpg',
-      },
-      {
-        name: 'Coconut Panna Cotta',
-        description: 'Toasted coconut, mango.',
-        priceCents: 560,
-      },
-    ],
-  },
-  {
-    category: 'Drinks',
-    items: [
-      {
-        name: 'Ginger Lime Cooler',
-        description: 'Fresh ginger, lime, soda.',
-        priceCents: 390,
-        image: 'drink.jpg',
-      },
-      { name: 'Iced Hibiscus Tea', description: 'Brewed hibiscus, orange blossom.', priceCents: 350 },
-      { name: 'Sparkling Water', description: 'Chilled, 330ml.', priceCents: 250 },
-    ],
-  },
-]
 
 async function seedAdmin() {
   const [existing] = await db.select().from(admin).where(eq(admin.username, env.ADMIN_USERNAME)).limit(1)
@@ -172,7 +53,7 @@ async function seedMenu() {
   const groupDefs = new Map<string, string>() // group name -> id
   const assignGroups: { itemId: string; groups: Record<string, { options: [string, number][] }> }[] = []
 
-  for (const [ci, cat] of MENU.entries()) {
+  for (const [ci, cat] of SAMPLE_MENU.entries()) {
     const [c] = await db
       .insert(categories)
       .values({ name: cat.category, position: ci })
@@ -231,7 +112,7 @@ async function seedMenu() {
         .values({ menuItemId: itemId, optionGroupId: gid, position: position++ })
     }
   }
-  console.log(`Menu seeded (${MENU.reduce((n, c) => n + c.items.length, 0)} items).`)
+  console.log(`Menu seeded (${SAMPLE_MENU.reduce((n, c) => n + c.items.length, 0)} items).`)
 }
 
 async function seedPromos() {

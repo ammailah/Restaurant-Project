@@ -284,3 +284,102 @@ body::before {
 .admin-input {
   @apply rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900;
 }
+
+/* Marquee ticker strip — editorial rhythm between hero and story. */
+.ticker {
+  border-top: 1px solid var(--c-line);
+  border-bottom: 1px solid var(--c-line);
+  overflow: hidden;
+  padding: 0.95rem 0;
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  animation: ticker-scroll 42s linear infinite;
+}
+.ticker-track > span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--c-ink-soft);
+}
+@keyframes ticker-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Story band — deep-sea editorial interlude replacing the how-it-works strip. */
+.story-band {
+  background: #10334d;
+  color: #f2e9d8;
+}
+.story-band-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  gap: 3rem;
+  padding: 4.5rem 1.25rem;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .story-band-inner {
+    grid-template-columns: 5fr 7fr;
+    gap: 4.5rem;
+    padding: 6rem 2.5rem;
+  }
+}
+.story-title {
+  font-size: clamp(2.6rem, 5.5vw, 5.2rem);
+  margin-top: 1.1rem;
+}
+.story-accent {
+  color: #e97b5b;
+}
+.story-text {
+  margin-top: 1.5rem;
+  max-width: 30rem;
+  line-height: 1.8;
+  font-size: 1.05rem;
+  color: rgba(242, 233, 216, 0.82);
+}
+.story-facts {
+  margin-top: 2.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.6rem 2.8rem;
+}
+.story-facts dt {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #e97b5b;
+}
+.story-facts dd {
+  margin-top: 0.3rem;
+  font-family: 'Fraunces Variable', Georgia, serif;
+  font-size: 1.3rem;
+}
+.story-img-wrap {
+  border-radius: 22px;
+  overflow: hidden;
+  aspect-ratio: 3 / 2;
+}
+.story-img {
+  position: relative;
+  width: 100%;
+  height: 116%;
+  margin-top: -8%;
+  object-fit: cover;
+}
+
+/* Category index numeral next to section names. */
+.cat-index {
+  font-family: 'Fraunces Variable', Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--c-coral);
+}

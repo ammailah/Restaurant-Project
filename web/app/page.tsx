@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { MenuCategory } from '@saltline/shared'
 import { RESTAURANT_NAME } from '@saltline/shared'
 import { api } from '@/lib/api'
+import { FALLBACK_MENU } from '@/lib/fallback-menu'
 import { useCart } from '@/lib/cart'
 import { money } from '@/lib/format'
 import MenuCard, { type AddPayload } from '@/components/MenuCard'
@@ -15,20 +16,26 @@ interface State {
   isPaused: boolean
 }
 
+const TICKER_TEXT =
+  'Fresh off the boat · Order ahead · Collect & pay · Cash at the counter · Pickup only · Live order page · '
+
 export default function Home() {
   const [menu, setMenu] = useState<MenuCategory[]>([])
   const [state, setState] = useState<State | null>(null)
-  const [loadError, setLoadError] = useState(false)
   const cart = useCart()
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    Promise.all([api.get<{ categories: MenuCategory[] }>('/menu'), api.get<State>('/state')])
-      .then(([m, s]) => {
-        setMenu(m.categories)
-        setState(s)
-      })
-      .catch(() => setLoadError(true))
+    // The board falls back to the bundled sample menu when the kitchen API is
+    // unreachable, so the site never renders empty.
+    api
+      .get<{ categories: MenuCategory[] }>('/menu')
+      .then((m) => setMenu(m.categories))
+      .catch(() => setMenu(FALLBACK_MENU))
+    api
+      .get<State>('/state')
+      .then(setState)
+      .catch(() => setState({ isOpen: true, isPaused: false }))
   }, [])
 
   const closed = state ? !state.isOpen : false
@@ -97,7 +104,7 @@ export default function Home() {
       </header>
 
       {/* ── hero ────────────────────────────────────────────── */}
-      <section className="relative mx-auto grid max-w-[1400px] grid-cols-1 items-end gap-8 px-5 pb-20 pt-10 md:grid-cols-12 md:px-10 md:pb-28 md:pt-16">
+      <section className="relative mx-auto grid max-w-[1400px] grid-cols-1 items-end gap-8 px-5 pb-16 pt-10 md:grid-cols-12 md:px-10 md:pb-20 md:pt-16">
         <div className="md:col-span-7">
           <p className="kicker">Harbour Road · Pickup only</p>
           <h1 className="display hero-title mt-4">
@@ -157,32 +164,59 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-[1400px] px-5 md:px-10">
-        <div className="rule" />
+      {/* ── ticker ──────────────────────────────────────────── */}
+      <div className="ticker" aria-hidden="true">
+        <div className="ticker-track">
+          <span>{TICKER_TEXT}</span>
+          <span>{TICKER_TEXT}</span>
+        </div>
       </div>
 
-      {/* ── how pickup works ───────────────────────────────── */}
-      <section className="mx-auto grid max-w-[1400px] gap-10 px-5 py-20 md:grid-cols-3 md:px-10">
-        {[
-          ['01', 'Pick your plate', 'Browse the board, choose your size and spice.'],
-          ['02', 'We cook it', 'You get a live order page — prep time and all.'],
-          ['03', 'Collect & pay', 'Pick up at the counter. Cash only, always.'],
-        ].map(([n, title, body], i) => (
-          <div key={n} className={`reveal ${i === 1 ? 'md:translate-y-8' : i === 2 ? 'md:translate-y-16' : ''}`}>
-            <p className="display text-6xl" style={{ color: 'var(--c-coral)', opacity: 0.85 }}>
-              {n}
+      {/* ── story band ──────────────────────────────────────── */}
+      <section className="story-band">
+        <div className="story-band-inner">
+          <div className="story-copy reveal">
+            <p className="kicker">Since sunrise</p>
+            <h2 className="display story-title">
+              We cook what the <span className="story-accent">boats</span> bring in.
+            </h2>
+            <p className="story-text">
+              The morning catch lands at the quay and the board changes with it. Your order gets a
+              live page — prep time and all — while we cook. Collect at the counter, pay in cash.
+              That&apos;s the whole deal.
             </p>
-            <h2 className="display mt-3 text-2xl">{title}</h2>
-            <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--c-ink-soft)' }}>
-              {body}
-            </p>
+            <dl className="story-facts">
+              <div>
+                <dt>Format</dt>
+                <dd>Pickup only</dd>
+              </div>
+              <div>
+                <dt>Payment</dt>
+                <dd>Cash at the counter</dd>
+              </div>
+              <div>
+                <dt>Tracking</dt>
+                <dd>One live order page</dd>
+              </div>
+            </dl>
           </div>
-        ))}
+          <div className="story-img-wrap">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/harbour.jpg"
+              alt="Fishing boats moored at the quay at sunrise"
+              width={1200}
+              height={800}
+              loading="lazy"
+              className="story-img parallax-img"
+            />
+          </div>
+        </div>
       </section>
 
       {/* ── menu ───────────────────────────────────────────── */}
       <div id="menu" ref={menuRef} className="mx-auto max-w-[1400px] px-5 pb-24 md:px-10">
-        <div className="reveal flex flex-wrap items-baseline justify-between gap-4">
+        <div className="reveal flex flex-wrap items-baseline justify-between gap-4 pt-20">
           <h2 className="display section-title">The board</h2>
           <p className="max-w-xs text-sm" style={{ color: 'var(--c-ink-soft)' }}>
             Prices are per plate. Tell us about allergies in the notes — we&apos;ll call if we
@@ -190,16 +224,11 @@ export default function Home() {
           </p>
         </div>
 
-        {loadError && (
-          <p className="mt-10" style={{ color: 'var(--c-coral)' }}>
-            The menu didn&apos;t load. Please refresh — if it keeps failing the kitchen may be offline.
-          </p>
-        )}
-
         {menu.map((cat, ci) => (
           <section key={cat.id} className="mt-20">
             <div className={`reveal flex items-baseline gap-5 ${ci % 2 === 1 ? 'md:justify-end' : ''}`}>
-              <h3 className="display text-4xl md:text-5xl">{cat.name}</h3>
+              <span className="cat-index">{String(ci + 1).padStart(2, '0')}</span>
+              <h3 className="display text-4xl md:text-6xl">{cat.name}</h3>
               <div className="h-px flex-1" style={{ background: 'var(--c-line)' }} />
             </div>
             <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
