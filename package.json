@@ -1,0 +1,25 @@
+{
+  "name": "restaurant-admin-sys",
+  "private": true,
+  "version": "1.0.0",
+  "description": "The Salt Line — pickup ordering system: public menu site + admin dashboard",
+  "workspaces": [
+    "shared",
+    "api",
+    "web"
+  ],
+  "scripts": {
+    "dev:api": "npm -w api run dev",
+    "dev:web": "npm -w web run dev",
+    "build": "npm -w api run build && npm -w web run build",
+    "migrate": "npm -w api run migrate",
+    "seed": "npm -w api run seed",
+    "generate": "npm -w api run generate",
+    "start:api": "npm -w api run start",
+    "start:web": "npm -w web run start",
+    "audit:deps": "npm audit --omit=dev"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
+}

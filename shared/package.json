@@ -1,0 +1,8 @@
+{
+  "name": "@saltline/shared",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Shared zod schemas, types and constants (single validation source)",
+  "main": "src/index.ts",
+  "types": "src/index.ts"
+}

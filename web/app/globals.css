@@ -1,0 +1,286 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --c-bg: #efe5d4;
+  --c-bg-soft: #f6efe2;
+  --c-ink: #1b2a32;
+  --c-ink-soft: #4c5f6b;
+  --c-sea: #0f3a52;
+  --c-coral: #dd5533;
+  --c-line: rgba(27, 42, 50, 0.14);
+  --c-card: #faf6ee;
+  --hero-filter: none;
+  --sky-opacity: 0;
+  transition: --c-bg 0.9s ease;
+}
+
+html.night {
+  --c-bg: #071426;
+  --c-bg-soft: #0d2138;
+  --c-ink: #e7eef5;
+  --c-ink-soft: #9db4c7;
+  --c-sea: #8fb8d9;
+  --c-coral: #e97b5b;
+  --c-line: rgba(143, 184, 217, 0.18);
+  --c-card: #0d2138;
+  --hero-filter: brightness(0.45) saturate(0.7) hue-rotate(200deg);
+  --sky-opacity: 1;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--c-bg);
+  color: var(--c-ink);
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  transition: background-color 0.9s ease, color 0.9s ease;
+}
+
+/* Fine paper/sand grain — real texture, no clip art. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 60;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+::selection {
+  background: var(--c-coral);
+  color: #faf6ee;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--c-coral);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+@layer components {
+  .display {
+    font-family: 'Fraunces Variable', Georgia, serif;
+    font-variation-settings: 'SOFT' 0, 'WONK' 1, 'opsz' 144;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+  }
+
+  .kicker {
+    @apply text-xs font-semibold uppercase tracking-[0.28em];
+    color: var(--c-coral);
+  }
+
+  .rule {
+    height: 1px;
+    background: var(--c-line);
+  }
+
+  /* Buttons carry a ripple micro-interaction (pure CSS). */
+  .btn {
+    @apply relative overflow-hidden inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold transition-transform duration-150;
+    border-radius: 999px;
+    transform: translateZ(0);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn::after {
+    content: '';
+    position: absolute;
+    left: var(--rx, 50%);
+    top: var(--ry, 50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.5);
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.6;
+    transition: transform 0.55s ease, opacity 0.55s ease;
+    pointer-events: none;
+  }
+  .btn:active::after {
+    transform: translate(-50%, -50%) scale(28);
+    opacity: 0;
+    transition: 0s;
+  }
+  .btn-primary {
+    background: var(--c-coral);
+    color: #faf6ee;
+  }
+  .btn-primary:hover {
+    filter: brightness(1.06);
+  }
+  .btn-sea {
+    background: var(--c-sea);
+    color: var(--c-bg);
+  }
+  .btn-ghost {
+    border: 1px solid var(--c-line);
+    color: var(--c-ink);
+    background: transparent;
+  }
+  .btn-ghost:hover {
+    border-color: var(--c-coral);
+    color: var(--c-coral);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: grayscale(0.4);
+  }
+
+  .field {
+    @apply w-full rounded-lg border px-4 py-3 text-base;
+    background: var(--c-card);
+    border-color: var(--c-line);
+    color: var(--c-ink);
+  }
+  .field:focus {
+    border-color: var(--c-coral);
+  }
+
+  .card {
+    background: var(--c-card);
+    border: 1px solid var(--c-line);
+    border-radius: 18px;
+    transition: background-color 0.9s ease, border-color 0.9s ease;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium;
+    border-color: var(--c-line);
+    color: var(--c-ink-soft);
+    transition: all 0.2s ease;
+  }
+  .chip[data-on='true'] {
+    background: var(--c-sea);
+    border-color: var(--c-sea);
+    color: var(--c-bg-soft);
+  }
+
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    transition: background-size 0.35s ease;
+  }
+  .link-underline:hover {
+    background-size: 100% 1px;
+  }
+}
+
+/* Display typography scale — editorial, oversized. */
+.hero-title {
+  font-size: clamp(3.2rem, 11vw, 9.5rem);
+}
+.section-title {
+  font-size: clamp(2.2rem, 6vw, 4.5rem);
+}
+
+.hero-img {
+  filter: var(--hero-filter);
+  transition: filter 1.1s ease;
+}
+
+/* Night sky canvas sits behind everything, fades in on the night switch. */
+.night-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: var(--sky-opacity);
+  transition: opacity 1.2s ease;
+  pointer-events: none;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  display: inline-block;
+}
+.status-dot[data-live='true'] {
+  background: #2e9e5b;
+  box-shadow: 0 0 0 0 rgba(46, 158, 91, 0.5);
+  animation: pulse 2.2s infinite;
+}
+@keyframes pulse {
+  70% {
+    box-shadow: 0 0 0 9px rgba(46, 158, 91, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(46, 158, 91, 0);
+  }
+}
+
+/* Desktop-only custom cursor affordance */
+@media (pointer: fine) {
+  body.has-cursor,
+  body.has-cursor a,
+  body.has-cursor button,
+  body.has-cursor [data-cursor] {
+    cursor: none;
+  }
+}
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 100;
+  border-radius: 999px;
+}
+.cursor-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--c-coral);
+}
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--c-coral);
+  opacity: 0.55;
+  transition: width 0.25s ease, height 0.25s ease, opacity 0.25s ease;
+}
+.cursor-ring[data-hover='true'] {
+  width: 54px;
+  height: 54px;
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .cursor-dot,
+  .cursor-ring {
+    display: none;
+  }
+  body.has-cursor {
+    cursor: auto;
+  }
+}
+
+/* Forms & tables for admin — plain, fast, large targets */
+.admin-btn {
+  @apply rounded-xl px-5 py-3 text-base font-semibold transition-colors;
+}
+.admin-input {
+  @apply rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900;
+}
