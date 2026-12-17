@@ -20,18 +20,19 @@ const TICKER_TEXT =
   'Fresh off the boat · Order ahead · Collect & pay · Cash at the counter · Pickup only · Live order page · '
 
 export default function Home() {
-  const [menu, setMenu] = useState<MenuCategory[]>([])
+  // SSR renders the bundled sample board instantly; live API data replaces it
+  // after hydration when the kitchen server is reachable (and the board falls
+  // back to the bundle during outages), so the page never renders empty.
+  const [menu, setMenu] = useState<MenuCategory[]>(FALLBACK_MENU)
   const [state, setState] = useState<State | null>(null)
   const cart = useCart()
   const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    // The board falls back to the bundled sample menu when the kitchen API is
-    // unreachable, so the site never renders empty.
     api
       .get<{ categories: MenuCategory[] }>('/menu')
       .then((m) => setMenu(m.categories))
-      .catch(() => setMenu(FALLBACK_MENU))
+      .catch(() => {})
     api
       .get<State>('/state')
       .then(setState)
