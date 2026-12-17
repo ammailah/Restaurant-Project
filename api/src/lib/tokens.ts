@@ -1,6 +1,4 @@
 import { createHmac, createHash, randomBytes, randomUUID, timingSafeEqual } from 'crypto'
-import { parse, serialize } from 'cookie'
-import type { Request, Response } from 'express'
 import { env } from '../env'
 
 export const sha256hex = (s: string) => createHash('sha256').update(s).digest('hex')
@@ -27,29 +25,11 @@ export function unsign(sv: string): string | null {
 export const hashOtp = (code: string) =>
   createHmac('sha256', env.OTP_PEPPER).update(code).digest('hex')
 
-export function cookies(req: Request): Record<string, string | undefined> {
-  return parse(req.headers.cookie ?? '')
+export function timingSafeEqualStr(a: string, b: string) {
+  const ba = Buffer.from(a)
+  const bb = Buffer.from(b)
+  if (ba.length !== bb.length) return false
+  return timingSafeEqual(ba, bb)
 }
-
-export function setCookie(
-  res: Response,
-  name: string,
-  value: string,
-  opts: { httpOnly?: boolean; maxAgeMs?: number } = {},
-) {
-  res.append(
-    'Set-Cookie',
-    serialize(name, value, {
-      httpOnly: opts.httpOnly ?? true,
-      secure: true,
-      sameSite: 'strict',
-      path: '/',
-      maxAge: opts.maxAgeMs ? Math.floor(opts.maxAgeMs / 1000) : undefined,
-    }),
-  )
-}
-
-export const clearCookie = (res: Response, name: string) =>
-  setCookie(res, name, '', { maxAgeMs: 0 })
 
 export { randomUUID }

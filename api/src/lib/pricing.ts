@@ -3,7 +3,7 @@ import type { CartItem, PricedCart, PricedLine } from '@saltline/shared'
 import { CURRENCY } from '@saltline/shared'
 import type { Db } from '../db/client'
 import { menuItemOptionGroups, menuItems, options, optionGroups, promoCodes } from '../db/schema'
-import { ApiError } from '../middleware/errors'
+import { ApiError } from './errors'
 
 /**
  * The single source of truth for money. The client never sends prices:

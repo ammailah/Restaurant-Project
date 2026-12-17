@@ -10,15 +10,22 @@
   "dependencies": {
     "@fontsource-variable/fraunces": "5.2.5",
     "@fontsource-variable/inter": "5.2.5",
+    "@node-rs/argon2": "2.0.2",
     "@saltline/shared": "*",
+    "drizzle-orm": "0.45.2",
     "gsap": "3.12.5",
     "next": "16.5.3",
+    "nodemailer": "10.6.7",
+    "pg": "8.13.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "sharp": "0.35.6",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "22.10.2",
+    "@types/nodemailer": "6.4.17",
+    "@types/pg": "8.11.10",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "autoprefixer": "10.7.1",

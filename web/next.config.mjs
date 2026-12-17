@@ -12,15 +12,7 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.TURNSTILE_SITE_KEY ?? '',
   },
-  // Browser talks to the API same-origin; the dev/prod server proxies to it.
-  async rewrites() {
-    return [
-      {
-        source: '/api/:path*',
-        destination: `${process.env.API_ORIGIN || 'http://localhost:4000'}/api/:path*`,
-      },
-    ]
-  },
+  // /api/* is served by route handlers in app/api — same origin, no proxy.
 }
 
 export default nextConfig

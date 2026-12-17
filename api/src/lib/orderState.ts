@@ -1,10 +1,8 @@
-import { and, eq, lte, or, sql } from 'drizzle-orm'
+import { and, eq, sql } from 'drizzle-orm'
 import type { OrderStatus, WindowState } from '@saltline/shared'
-import { ORDER_WINDOW_MS } from '@saltline/shared'
 import type { Db } from '../db/client'
 import { orders, promoCodes } from '../db/schema'
-import { ApiError } from '../middleware/errors'
-import { publish } from './sse'
+import { ApiError } from './errors'
 import { logAudit } from './audit'
 
 // ONE state machine for order status. Every status change goes through
@@ -57,16 +55,13 @@ export async function changeOrderStatus(
     detail: { orderId: order.id, from: order.status, to },
     ip: ctx.ip,
   })
-
-  publish(`order:${order.token}`, 'status', {
-    status: to,
-    cancelReason: updated.cancelReason,
-  })
-  publish('admin', 'order-updated', { orderId: order.id, status: to })
   return updated
 }
 
 // ── Cancel/edit window ────────────────────────────────────────────────────────
+// No timers on serverless: every read/mutate flips an expired ACTIVE window to
+// LOCKED lazily (`window_deadline <= now()` is always evaluated per query).
+// Admin visibility and order-page countdowns read the deadline directly too.
 
 /** Flip an expired ACTIVE window to LOCKED. Returns true when the order is locked. */
 export async function lockIfExpired(db: Db, order: typeof orders.$inferSelect): Promise<boolean> {
@@ -77,70 +72,9 @@ export async function lockIfExpired(db: Db, order: typeof orders.$inferSelect): 
       .set({ windowState: 'LOCKED', updatedAt: new Date() })
       .where(and(eq(orders.id, order.id), eq(orders.windowState, 'ACTIVE')))
     order.windowState = 'LOCKED'
-    publish(`order:${order.token}`, 'lock', {})
-    publish('admin', 'new-order', { orderId: order.id })
     return true
   }
   return false
-}
-
-/** Server-owned countdown. Client timers are display only. */
-export function armLockTimer(db: Db, orderId: string, ms: number) {
-  const t = setTimeout(() => {
-    void lockNow(db, orderId)
-  }, ms + 50)
-  t.unref()
-}
-
-export async function lockNow(db: Db, orderId: string) {
-  const [order] = await db
-    .update(orders)
-    .set({ windowState: 'LOCKED', updatedAt: new Date() })
-    .where(
-      and(
-        eq(orders.id, orderId),
-        eq(orders.windowState, 'ACTIVE'),
-        lte(orders.windowDeadline, new Date()),
-      ),
-    )
-    .returning()
-  if (order) {
-    publish(`order:${order.token}`, 'lock', {})
-    publish('admin', 'new-order', { orderId: order.id })
-  }
-}
-
-/** On boot: lock stragglers, re-arm live timers (server restart safety net). */
-export async function sweepWindows(db: Db) {
-  const expired = await db
-    .update(orders)
-    .set({ windowState: 'LOCKED', updatedAt: new Date() })
-    .where(
-      and(
-        eq(orders.windowState, 'ACTIVE'),
-        lte(orders.windowDeadline, new Date()),
-      ),
-    )
-    .returning()
-  for (const o of expired) {
-    publish(`order:${o.token}`, 'lock', {})
-    publish('admin', 'new-order', { orderId: o.id })
-  }
-
-  const live = await db
-    .select()
-    .from(orders)
-    .where(
-      or(
-        eq(orders.windowState, 'PAUSED'),
-        and(eq(orders.windowState, 'ACTIVE'), sql`${orders.windowDeadline} > now()`),
-      ),
-    )
-  for (const o of live) {
-    if (o.windowState === 'ACTIVE') {
-      armLockTimer(db, o.id, Math.max(0, o.windowDeadline.getTime() - Date.now()))
-    }
-  }
 }
 
 export function remainingMs(order: typeof orders.$inferSelect): number {

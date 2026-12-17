@@ -7,9 +7,9 @@ import {
 } from '@saltline/shared'
 import type { Db } from '../db/client'
 import { otpCodes } from '../db/schema'
-import { hashOtp } from './tokens'
+import { hashOtp, timingSafeEqualStr } from './tokens'
 import { sendOtpEmail } from './email'
-import { ApiError } from '../middleware/errors'
+import { ApiError } from './errors'
 
 const hourAgo = () => new Date(Date.now() - 3600_000)
 
@@ -76,13 +76,4 @@ export async function verifyCode(db: Db, email: string, code: string) {
   }
 
   await db.update(otpCodes).set({ consumedAt: new Date() }).where(eq(otpCodes.id, row.id))
-}
-
-function timingSafeEqualStr(a: string, b: string) {
-  const ba = Buffer.from(a)
-  const bb = Buffer.from(b)
-  if (ba.length !== bb.length) return false
-  let diff = 0
-  for (let i = 0; i < ba.length; i++) diff |= ba[i] ^ bb[i]
-  return diff === 0
 }

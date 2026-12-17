@@ -1,5 +1,6 @@
 import {
   boolean,
+  customType,
   index,
   integer,
   jsonb,
@@ -14,6 +15,7 @@ import {
 } from 'drizzle-orm/pg-core'
 
 const ts = (name: string) => timestamp(name, { withTimezone: true })
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' })
 
 // ---------- enums ----------
 export const orderStatus = pgEnum('order_status', [
@@ -97,7 +99,7 @@ export const menuItems = pgTable('menu_items', {
   name: varchar('name', { length: 120 }).notNull(),
   description: text('description').notNull().default(''),
   priceCents: integer('price_cents').notNull(),
-  imagePath: text('image_path'), // random filename in UPLOAD_DIR (outside web root)
+  imagePath: text('image_path'), // `/menu/<file>` (static) or `<uuid>.jpg` (images table)
   isSoldOut: boolean('is_sold_out').notNull().default(false),
   position: integer('position').notNull().default(0),
   createdAt: ts('created_at').notNull().defaultNow(),
@@ -170,7 +172,7 @@ export const orders = pgTable(
 
     // Cancel/edit window — server owns the timer, client countdown is display only.
     // ACTIVE: running, windowDeadline = end. PAUSED: editing, windowRemainingMs kept.
-    // Edit confirmed -> ACTIVE + 30s again. Deadline passed -> LOCKED.
+    // Edit confirmed -> ACTIVE + 30s again. Deadline passed -> LOCKED (lazily, on access).
     windowState: windowState('window_state').notNull().default('ACTIVE'),
     windowDeadline: ts('window_deadline').notNull(),
     windowRemainingMs: integer('window_remaining_ms').notNull().default(30000),
@@ -255,4 +257,24 @@ export const auditLog = pgTable(
     createdAt: ts('created_at').notNull().defaultNow(),
   },
   (t) => [index('audit_created_idx').on(t.createdAt)],
+)
+
+// ---------- serverless support ----------
+// Uploaded menu images as bytes: a lambda has no durable disk, and images must
+// never live under a web root (SECURITY.md).
+export const images = pgTable('images', {
+  file: varchar('file', { length: 80 }).primaryKey(), // random <uuid>.jpg
+  data: bytea('data').notNull(),
+  createdAt: ts('created_at').notNull().defaultNow(),
+})
+
+// DB-backed rate limiting — counts survive across serverless instances.
+export const rateLimits = pgTable(
+  'rate_limits',
+  {
+    key: varchar('key', { length: 160 }).primaryKey(), // tier + identity
+    count: integer('count').notNull().default(1),
+    resetAt: ts('reset_at').notNull(),
+  },
+  (t) => [index('rate_limits_reset_idx').on(t.resetAt)],
 )

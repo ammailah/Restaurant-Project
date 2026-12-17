@@ -28,6 +28,9 @@
       ],
       "@saltline/shared": [
         "../shared/src/index.ts"
+      ],
+      "@saltline/api/*": [
+        "../api/src/*"
       ]
     }
   },
@@ -37,6 +40,7 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     "../shared/src/**/*.ts",
+    "../api/src/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [

@@ -35,13 +35,15 @@ It is internet-facing, so the main threats are:
   edits, settings changes — timestamp + IP + ids/transitions only.
 
 **API & app**
-- Helmet with strict CSP (`default-src 'none'` on the API; nonce + `strict-dynamic` on the
-  web, no inline scripts), HSTS (2 years, includeSubDomains), `nosniff`, frame denial.
-- CORS: exact origin allowlist (`WEB_ORIGINS`), credentials enabled.
+- Strict CSP with nonces + `strict-dynamic` on the web (Next.js middleware), security
+  headers + HSTS (2 years, includeSubDomains) via `headers()`, `nosniff`, frame denial.
+- Same-origin API (route handlers ship in the same deployment); state-changing requests
+  additionally require a matching `Origin` (or a `WEB_ORIGINS` entry).
 - CSRF: signed double-submit token (`/api/csrf` + `x-csrf-token` header) on every
   state-changing request, plus Origin validation.
-- Rate limits per IP and route; strictest tiers on order creation (5/10 min), OTP
-  (15/15 min), login, and promo quotes.
+- Rate limits per IP and route, counted in the database (they survive across serverless
+  instances); strictest tiers on order creation (5/10 min), OTP (15/15 min), login,
+  and promo quotes.
 - Checkout: honeypot field + Cloudflare Turnstile (verified server-side, fails closed).
 - All prices, option costs, discounts and totals are computed server-side from the DB —
   the client never sends a price. Unavailable items, sold-out options and invalid option
@@ -63,32 +65,32 @@ It is internet-facing, so the main threats are:
   required before order creation — server-side, not just hidden in the UI.
 - Order creation is blocked server-side when the restaurant is closed or paused.
 - Image uploads: magic-byte sniffing (JPEG/PNG/WebP), 5 MB limit, full re-encode through
-  sharp (strips EXIF/payloads), random UUID filenames, stored outside the web root and
-  served with `nosniff` under a strict filename allowlist.
+  sharp (strips EXIF/payloads), random UUID filenames, stored as bytes in PostgreSQL
+  (serverless has no durable disk) and served with `nosniff` under a strict filename
+  allowlist.
 - Secrets only in env vars, validated at startup with zod (fail fast, values never echoed).
 - Errors are generic (`{error:{code,message}}`); internals and stacks only reach server logs.
 - Logs and audit entries never contain passwords, codes, or full emails.
 - Retention: customer name/phone/email/notes are wiped from orders after
-  `CONTACT_RETENTION_DAYS` (default 30) by a daily job.
+  `CONTACT_RETENTION_DAYS` (default 90) by a daily Vercel Cron (bearer-secret guarded).
 - Dependency versions are pinned exactly and `package-lock.json` is committed.
 
 ## What must be configured at deploy time
 
-1. **HTTPS** — TLS at the reverse proxy; both servers send HSTS. Cookies are `Secure`
+1. **HTTPS** — Vercel terminates TLS and the app sends HSTS. Cookies are `Secure`
    and will not work over plain HTTP (except on localhost).
-2. **Same registrable domain** — session cookies are `SameSite=Strict`. Serve web and API
-   under one registrable domain (e.g. `app.example.com` + `api.example.com`, or proxy
-   `/api/*` from the web server to the API as the dev config does). Cross-site deployments
-   will silently drop cookies.
+2. **Same origin** — web and API ship from one deployment and cookies are
+   `SameSite=Strict`, so serve the site from a single origin (Vercel does this by
+   default). Pointing a different site at the API will silently drop cookies.
 3. **Secrets** — unique `SESSION_SECRET` / `OTP_PEPPER` per environment; rotate on any
    suspicion of leak (this invalidates sessions, device cookies and codes).
-4. **Firewall** — PostgreSQL reachable only by the API host. Admin can be further
-   restricted with `ADMIN_IP_ALLOWLIST` or Cloudflare Access in front of `/admin`.
-5. **Backups** — scheduled pg_dump (or managed snapshots) + `uploads/` backups; test
-   restores. Without backups, a compromised host means total data loss.
-6. **Rate-limit store** — limits are in-memory (single instance). Before running
-   replicas, plug a shared store (e.g. Redis) into the rate limiter and move the SSE fan-out
-   to a shared bus.
+4. **Access** — PostgreSQL reachable only through the Neon ↔ Vercel integration. Admin
+   can be further restricted with `ADMIN_IP_ALLOWLIST` or Cloudflare Access in front of
+   `/admin`.
+5. **Backups** — Neon point-in-time restore / scheduled snapshots; test restores.
+   Without backups, a compromised account means total data loss.
+6. **Cron** — `CRON_SECRET` set and the Vercel cron enabled (daily contact retention +
+   stale rate-limit row cleanup).
 7. **SMTP** — use a reputable provider with SPF/DKIM so the verification code actually
    arrives; the system sends no other email, so a domain with clean reputation matters.
 8. **Clock sync (NTP)** — TOTP windows and the 30-second order timer assume sane clocks.
@@ -100,7 +102,8 @@ It is internet-facing, so the main threats are:
 
 ## Known limitations (accepted, documented)
 
-- SSE fan-out and rate limiting are single-instance (see §6 above).
+- Live updates poll every 10 s (serverless holds no SSE streams): status changes reach
+  the customer page and the kitchen board within about 10 s.
 - `style-src 'unsafe-inline'` on the web CSP: required by the Turnstile widget and
   CSS-in-JS style mutations. All script execution is nonce-gated; no inline scripts.
 - A verified device can skip re-verification for 30 days — if a shared device is used,

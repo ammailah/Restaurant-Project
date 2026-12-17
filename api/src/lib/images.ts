@@ -1,11 +1,10 @@
 import { randomUUID } from 'crypto'
-import { mkdir, unlink, writeFile } from 'fs/promises'
-import path from 'path'
+import { eq } from 'drizzle-orm'
 import sharp from 'sharp'
-import { env } from '../env'
-import { ApiError } from '../middleware/errors'
+import type { Db } from '../db/client'
+import { images } from '../db/schema'
+import { ApiError } from './errors'
 
-export const UPLOAD_DIR = path.resolve(env.UPLOAD_DIR)
 export const UPLOAD_NAME_RE = /^[0-9a-f-]+\.jpg$/
 
 // Magic bytes before we let sharp anywhere near the buffer.
@@ -23,31 +22,37 @@ function sniff(buf: Buffer): 'jpeg' | 'png' | 'webp' | null {
 }
 
 /**
- * Verify magic bytes, re-encode through sharp (strips payloads/EXIF),
- * random filename, stored under UPLOAD_DIR — outside any web root.
+ * Verify magic bytes, re-encode through sharp (strips payloads/EXIF), random
+ * filename, bytes live in Postgres — a serverless box has no durable disk and
+ * the image must never sit under a web root.
  */
-export async function saveUploadedImage(buf: Buffer): Promise<string> {
+export async function saveImage(db: Db, buf: Buffer): Promise<string> {
   if (!sniff(buf)) throw new ApiError(400, 'BAD_IMAGE', 'Only JPEG, PNG or WebP images are allowed.')
   try {
-    await mkdir(UPLOAD_DIR, { recursive: true })
-    const name = `${randomUUID()}.jpg`
-    await sharp(buf, { limitInputPixels: 40_000_000 })
+    const data = await sharp(buf, { limitInputPixels: 40_000_000 })
       .rotate()
       .resize(1400, 1400, { fit: 'inside', withoutEnlargement: true })
       .jpeg({ quality: 80 })
-      .toFile(path.join(UPLOAD_DIR, name))
+      .toBuffer()
+    const name = `${randomUUID()}.jpg`
+    await db.insert(images).values({ file: name, data })
     return name
   } catch {
     throw new ApiError(400, 'BAD_IMAGE', 'That image could not be processed.')
   }
 }
 
-export async function deleteImage(name: string | null) {
-  if (!name || !UPLOAD_NAME_RE.test(name)) return
-  await unlink(path.join(UPLOAD_DIR, name)).catch(() => {})
+export async function readImage(db: Db, name: string) {
+  if (!UPLOAD_NAME_RE.test(name)) return null
+  const [row] = await db
+    .select({ data: images.data })
+    .from(images)
+    .where(eq(images.file, name))
+    .limit(1)
+  return row?.data ?? null
 }
 
-export async function writeImageBuffer(name: string, buf: Buffer) {
-  await mkdir(UPLOAD_DIR, { recursive: true })
-  await writeFile(path.join(UPLOAD_DIR, name), buf)
+export async function deleteImage(db: Db, name: string | null) {
+  if (!name || !UPLOAD_NAME_RE.test(name)) return
+  await db.delete(images).where(eq(images.file, name))
 }

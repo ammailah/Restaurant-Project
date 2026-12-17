@@ -1,72 +1,57 @@
-import { z } from 'zod'
-
-// One root .env serves every workspace (api runs from api/, so try the parent too).
-for (const p of ['.env', '../.env', '../../.env']) {
+// Local dev: one root .env serves every workspace. Absent on Vercel, where the
+// same variables come from the project dashboard. Static paths on purpose —
+// dynamic resolution makes the bundler trace the whole repo.
+try {
+  process.loadEnvFile('../.env')
+} catch {
   try {
-    process.loadEnvFile(p)
-    break
+    process.loadEnvFile('../../.env')
   } catch {
-    /* try next candidate */
+    /* not present — fine */
   }
 }
 
+import { z } from 'zod'
+
 const envSchema = z.object({
-  DATABASE_URL: z.string().url().refine((u) => u.startsWith('postgres'), 'must be a postgres URL'),
+  DATABASE_URL: z.string().min(1),
   SESSION_SECRET: z.string().min(32),
   OTP_PEPPER: z.string().min(32),
-  TURNSTILE_SITE_KEY: z.string().min(1),
-  TURNSTILE_SECRET_KEY: z.string().min(1),
+  CONTACT_RETENTION_DAYS: z.coerce.number().int().positive().default(90),
+  ADMIN_IP_ALLOWLIST: z.string().default(''),
+  WEB_ORIGINS: z.string().default(''), // extra CSRF origins beyond same-origin
+  CRON_SECRET: z.string().default(''),
   TURNSTILE_ENABLED: z
-    .enum(['true', 'false'])
+    .string()
     .default('true')
-    .transform((v) => v === 'true'),
+    .transform((v) => v !== 'false' && v !== '0'),
+  TURNSTILE_SITE_KEY: z.string().default(''),
+  TURNSTILE_SECRET_KEY: z.string().default(''),
   SMTP_HOST: z.string().min(1),
-  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_USER: z.string().min(1),
   SMTP_PASS: z.string().min(1),
-  MAIL_FROM: z.string().min(3),
-  WEB_ORIGINS: z.string().min(1),
-  API_ORIGIN: z.string().url().default('http://localhost:4000'),
-  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
-  TRUST_PROXY: z.string().default('false'),
-  ADMIN_IP_ALLOWLIST: z.string().default(''),
-  CONTACT_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(30),
-  UPLOAD_DIR: z.string().min(1).default('uploads'),
-  ADMIN_USERNAME: z.string().min(1).max(64).default('admin'),
-  ADMIN_PASSWORD: z.string().min(12).max(256).default('change-this-password-123'),
+  MAIL_FROM: z.string().min(1),
+  ADMIN_USERNAME: z.string().min(1).default('admin'),
+  ADMIN_PASSWORD: z.string().default('change-this-password-123'),
 })
 
 const parsed = envSchema.safeParse(process.env)
 if (!parsed.success) {
-  // Zod's own messages only name the missing/invalid env key — no values echoed.
-  console.error('Invalid environment configuration:')
-  for (const issue of parsed.error.issues) {
-    console.error(`  ${issue.path.join('.')}: ${issue.message}`)
-  }
-  process.exit(1)
+  // Throwing (not exiting): on serverless this fails the request loudly and
+  // survives into the next one once the dashboard env is complete.
+  throw new Error(
+    'Invalid environment configuration: ' +
+      parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '),
+  )
 }
 
-const e = parsed.data
+export const env = parsed.data
 
-if (!e.TURNSTILE_ENABLED && process.env.NODE_ENV === 'production') {
-  console.error('TURNSTILE_ENABLED=false is refused when NODE_ENV=production')
-  process.exit(1)
-}
+export const adminIpAllowlist = env.ADMIN_IP_ALLOWLIST.split(',')
+  .map((s) => s.trim())
+  .filter(Boolean)
 
-function parseTrustProxy(raw: string): boolean | number {
-  if (raw === 'true') return true
-  if (raw === 'false') return false
-  const n = Number(raw)
-  return Number.isInteger(n) ? n : false
-}
-
-export const env = {
-  ...e,
-  webOrigins: e.WEB_ORIGINS.split(',')
-    .map((o) => o.trim().replace(/\/$/, ''))
-    .filter(Boolean),
-  adminIpAllowlist: e.ADMIN_IP_ALLOWLIST.split(',')
-    .map((ip) => ip.trim())
-    .filter(Boolean),
-  trustProxy: parseTrustProxy(e.TRUST_PROXY),
-}
+export const webOrigins = env.WEB_ORIGINS.split(',')
+  .map((s) => s.trim())
+  .filter(Boolean)

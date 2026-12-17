@@ -3,12 +3,16 @@
 Pickup ordering for a real restaurant: a public site where customers browse the menu and
 place pickup orders (cash at the counter), and one admin dashboard for the kitchen.
 
-- **Public site** (`web/`): menu browsing, cart, checkout with email verification (6-digit
-  code), live order page at an unguessable URL with a 30-second cancel/edit window.
+- **Everything runs on Vercel** as one Next.js app: pages, `/api/*` route handlers, and a
+  PostgreSQL database (Neon). No separate API server to run or deploy.
+- **Public site** (`web/app/`): menu browsing, cart, checkout with email verification
+  (6-digit code), live order page at an unguessable URL with a 30-second cancel/edit window.
 - **Admin dashboard** (`web/app/admin/`): live order board with sound alerts, status flow,
   prep times, menu management, promo codes, open/closed/pause controls, order history.
-- **API** (`api/`): Express + TypeScript + PostgreSQL (Drizzle). Every body/query/param is
-  zod-validated, every price is calculated server-side.
+- **Server core** (`api/src/`): database schema (Drizzle), pricing, order state machine,
+  OTP/email, auth, image processing — imported by the route handlers and by the CLI
+  scripts (`migrate`, `seed`). Every body/query/param is zod-validated; every price is
+  calculated server-side.
 
 See [SECURITY.md](SECURITY.md) for the threat model and deploy-time requirements.
 
@@ -16,21 +20,22 @@ See [SECURITY.md](SECURITY.md) for the threat model and deploy-time requirements
 
 | Layer     | Tech |
 |-----------|------|
-| Frontend  | Next.js 14 (App Router), React 18, TypeScript, Tailwind + custom CSS, GSAP + ScrollTrigger |
-| Backend   | Node.js, Express 4, TypeScript, PostgreSQL via Drizzle ORM (parameterized queries only) |
-| Live      | Server-Sent Events with automatic polling fallback (10 s) |
+| Frontend  | Next.js 16 (App Router), React 19, TypeScript, Tailwind + custom CSS, GSAP + ScrollTrigger |
+| Backend   | Next.js route handlers (`web/app/api/**`), PostgreSQL via Drizzle ORM (parameterized queries only) |
+| Live      | 10-second polling (the spec's fallback channel — serverless holds no SSE streams) |
 | Auth      | argon2id passwords, mandatory TOTP 2FA, httpOnly/Secure/SameSite=Strict session cookies |
+| Hosting   | Vercel (serverless functions + Cron) with Neon Postgres |
 
 ## Repository layout
 
 ```
 shared/   zod schemas + types + constants — the single validation source
-api/      Express API (src/routes, src/lib, src/middleware, src/db)
-web/      Next.js app (public site + /admin dashboard)
-scripts/  dev utilities (local SMTP sink for testing the code email)
+api/      server core: db schema/migrations/seed + lib (pricing, orderState, otp, …)
+web/      Next.js app: public site + /admin dashboard + all /api route handlers
+scripts/  dev utilities (local SMTP sink, end-to-end smoke script)
 ```
 
-## Setup
+## Local setup
 
 Requirements: Node.js ≥ 20.12, PostgreSQL ≥ 14.
 
@@ -47,21 +52,18 @@ cp .env.example .env
 # 3. Create the database
 createdb saltline   # or: psql -c 'CREATE DATABASE saltline'
 
-# 4. Migrations
-npm run generate    # regenerates SQL from api/src/db/schema.ts (already committed)
-npm run migrate     # applies api/drizzle/*.sql
-
-# 5. Seed (admin account + sample menu + promo codes)
-npm run seed
-#    The seed prints the TOTP enrollment URL ONCE — scan it with your
-#    authenticator app before closing the terminal.
-
-# 6. Run (two terminals)
-npm run dev:api     # API on :4000
-npm run dev:web     # site on :3000 (proxies /api/* to :4000)
+# 4. Run
+npm run dev         # site + API on :3000 (same origin)
 ```
 
-Open http://localhost:3000 (public site) and http://localhost:3000/admin (kitchen).
+Open http://localhost:3000 — first visit **creates nothing**: go to
+http://localhost:3000/setup to create the admin account (choose a password, scan the
+2FA secret once). That page also seeds the sample menu and starter promos. It returns
+404 forever once an admin exists.
+
+`npm run migrate` / `npm run seed` remain available for CLI seeding (they print the TOTP
+enrollment URL). The running app also migrates a fresh database by itself on the first
+request — there is nothing to run against a newly created Neon database.
 
 ### Testing the email flow locally
 
@@ -74,16 +76,27 @@ node scripts/smtp-sink.mjs     # accepts mail on :2525, appends to .mail-log
 
 with `SMTP_HOST=127.0.0.1` and `SMTP_PORT=2525` in `.env`.
 
-### Production build
+### End-to-end smoke
+
+With a fresh local database and the site running:
 
 ```bash
-npm run build       # builds api (tsc → api/dist) and web (.next)
-npm run start:api   # node api/dist/api/src/index.js
-npm run start:web   # next start -p 3000
+npm run smoke       # setup → login+TOTP → OTP email → order lifecycle → admin board
 ```
 
-Put the web server behind HTTPS and proxy `/api/*` to the API (or serve both under the
-same registrable domain — see SECURITY.md). Set `WEB_ORIGINS` to the real public origin(s).
+## Deploying to Vercel
+
+1. **Project**: connect this repo in Vercel; set **Root Directory** to `web`, framework
+   Next.js (the included `web/vercel.json` schedules the daily retention cron).
+2. **Database**: Vercel → Storage → **Neon** (one click — it injects `DATABASE_URL`).
+   The app creates its own schema on the first request.
+3. **Environment variables** (Project → Settings → Environment Variables) — see
+   `.env.example` for the full annotated list. Generate `SESSION_SECRET`, `OTP_PEPPER`
+   and `CRON_SECRET` as 32+ byte random strings. `CRON_SECRET` must match for the
+   retention cron to run (Vercel sends it as a bearer token).
+4. **SMTP_PASS**: create an app password for your Gmail account and paste it into the
+   dashboard yourself. Never put it in chat or in a commit.
+5. Deploy. First visit **`/setup`** on the live domain to create the admin account.
 
 ## How the order flow works
 
@@ -93,41 +106,40 @@ same registrable domain — see SECURITY.md). Set `WEB_ORIGINS` to the real publ
    expiry, max 5 attempts, max 3 codes per hour per email *and* per IP). The verified
    device is remembered 30 days via a signed httpOnly cookie.
 3. The order is confirmed and lives at `/order/<token>` — a 128-bit random token, never a
-   sequential id. The page shows live status (SSE, 10 s polling fallback), the kitchen's
-   prep estimate, and the cancel/edit timer.
+   sequential id. The page shows live status (10 s polling), the kitchen's prep estimate,
+   and the cancel/edit timer.
 4. **30-second window**: the customer can cancel or edit. Starting an edit pauses the
    timer; confirming an edit starts a fresh 30 seconds. The server owns the timer and
-   re-checks it on every cancel/edit. When it ends the order is locked.
+   re-checks it on every cancel/edit (the window flips to locked lazily against the
+   deadline — there is no in-process timer to lose). When it ends the order is locked.
 5. Locked orders — and only locked orders — appear in the admin dashboard, so the kitchen
    never starts something that is about to change.
 
 ## Pre-launch checklist
 
 **Configuration**
-- [ ] `SESSION_SECRET` and `OTP_PEPPER` set to unique 32+ byte random values (never shipped defaults)
-- [ ] `TURNSTILE_ENABLED=true` and real Cloudflare Turnstile keys (site + secret)
+- [ ] `SESSION_SECRET`, `OTP_PEPPER`, `CRON_SECRET` set to unique 32+ byte random values
+- [ ] Neon database connected (`DATABASE_URL` present; open `/` once and check the menu loads from the DB)
+- [ ] `TURNSTILE_ENABLED=true` and real Cloudflare Turnstile keys (site + secret) — the
+      shipped keys are Cloudflare's *test* keys
 - [ ] `TURNSTILE_ENABLED=false` is refused when `NODE_ENV=production` — don't try it
-- [ ] SMTP credentials tested (send yourself a code)
-- [ ] `WEB_ORIGINS` lists exactly the production origin(s), no wildcards
-- [ ] `ADMIN_PASSWORD` changed to a strong passphrase before seeding; re-seed if needed
-- [ ] TOTP enrolled and verified with a second device/backup
-- [ ] `CONTACT_RETENTION_DAYS` set to your privacy policy (default 30)
-- [ ] `ADMIN_IP_ALLOWLIST` set if admin access should be office/VPN-only
-- [ ] `TRUST_PROXY` set correctly for your reverse proxy (needed for accurate rate limits + audit IPs)
+- [ ] SMTP credentials tested (send yourself a code from the checkout)
+- [ ] `/setup` completed on the production domain; TOTP enrolled and verified with a
+      second device/backup; the printed secret stored somewhere safe
+- [ ] `CONTACT_RETENTION_DAYS` set to your privacy policy (default 90)
+- [ ] `ADMIN_IP_ALLOWLIST` set if admin access should be office/VPN-only (or put
+      Cloudflare Access in front of `/admin`)
 
 **Infrastructure**
-- [ ] HTTPS everywhere (HSTS is sent by both servers); TLS terminated at the proxy
-- [ ] PostgreSQL not exposed to the internet; backups scheduled + restore tested
-- [ ] `uploads/` on persistent storage with regular backups
-- [ ] Rate limits reviewed for expected traffic (in-memory store → swap for Redis before running replicas)
-- [ ] `npm audit` clean (see SECURITY.md); lockfile committed
-- [ ] Log aggregation in place — logs never contain passwords, codes or full emails
+- [ ] HTTPS everywhere (HSTS is sent by the app); custom domain attached in Vercel
+- [ ] Retention cron enabled and firing (Vercel → Cron; check `/api/cron/retention`
+      responds `{"purged":…}` with the bearer secret)
+- [ ] `npm audit --omit=dev` clean (see SECURITY.md); lockfile committed
 - [ ] Run one full order end-to-end on a real phone (menu → code → order page → kitchen → complete)
 - [ ] Test the night mode by toggling **Closed** in the admin
 - [ ] Test the popup promo (create a promo with "show as popup", clear session storage)
-- [ ] Clock sync (NTP) on all servers — TOTP and window timers depend on it
 
 **After launch**
 - [ ] Audit log reviewed weekly (`audit_log` table)
 - [ ] Retention job verified (old orders lose contact details after X days)
-- [ ] Backup restore drill on a staging copy
+- [ ] Neon point-in-time restore / backups confirmed in the Neon console

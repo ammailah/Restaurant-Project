@@ -5,8 +5,9 @@ import { useEffect, useRef } from 'react'
 type Handler = (event: string, data: unknown) => void
 
 /**
- * Live updates via SSE, falling back to polling every 10s (or `pollMs`).
- * Retries SSE after a few polls so a dropped stream recovers on its own.
+ * Live updates via polling (default 10s — the spec's fallback channel, now the
+ * only one: Vercel functions hold no SSE streams). `path` gates the effect and
+ * keeps older call sites working; `pollPath` is what gets fetched.
  */
 export function useOrderEvents(
   path: string | null,
@@ -19,54 +20,24 @@ export function useOrderEvents(
 
   useEffect(() => {
     if (!path) return
-    let es: EventSource | null = null
-    let pollTimer: ReturnType<typeof setTimeout> | null = null
-    let sseRetry: ReturnType<typeof setTimeout> | null = null
     let stopped = false
-
-    const events = ['snapshot', 'status', 'prep', 'cancel', 'lock', 'edit', 'new-order', 'order-updated']
+    let timer: ReturnType<typeof setTimeout> | null = null
 
     const poll = async () => {
       if (stopped) return
       try {
         const res = await fetch(pollPath, { credentials: 'same-origin' })
-        if (res.ok) handlerRef.current('snapshot', await res.json())
+        if (res.ok) handlerRef.current('snapshot', await res.json().catch(() => ({})))
       } catch {
         /* keep polling */
       }
-      if (!stopped && !es) pollTimer = setTimeout(poll, pollMs)
+      if (!stopped) timer = setTimeout(poll, pollMs)
     }
-
-    const startSse = () => {
-      if (stopped) return
-      es = new EventSource(path)
-      es.onopen = () => {
-        if (pollTimer) clearTimeout(pollTimer)
-        pollTimer = null
-      }
-      for (const ev of events) {
-        es.addEventListener(ev, (e) => {
-          const msg = e as MessageEvent
-          handlerRef.current(ev, msg.data ? JSON.parse(msg.data) : {})
-        })
-      }
-      es.onerror = () => {
-        es?.close()
-        es = null
-        if (stopped) return
-        // SSE unavailable (proxy buffering, network) — poll, then retry SSE.
-        if (!pollTimer) void poll()
-        sseRetry = setTimeout(startSse, 30_000)
-      }
-    }
-
-    startSse()
+    void poll()
 
     return () => {
       stopped = true
-      es?.close()
-      if (pollTimer) clearTimeout(pollTimer)
-      if (sseRetry) clearTimeout(sseRetry)
+      if (timer) clearTimeout(timer)
     }
   }, [path, pollMs, pollPath])
 }
