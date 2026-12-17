@@ -1,4 +1,4 @@
-# The Salt Line — restaurant ordering system
+# Salty's — restaurant ordering system
 
 Pickup ordering for a real restaurant: a public site where customers browse the menu and
 place pickup orders (cash at the counter), and one admin dashboard for the kitchen.

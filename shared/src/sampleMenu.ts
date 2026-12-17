@@ -125,6 +125,7 @@ export const SAMPLE_MENU: {
         name: 'Thick Shake',
         description: 'Thick, cold, spoon-standing.',
         priceCents: 35000,
+        image: 'shake.jpg',
         groups: {
           Flavor: {
             options: [
@@ -139,12 +140,13 @@ export const SAMPLE_MENU: {
         name: 'Fresh Lemonade',
         description: 'Freshly squeezed, ice cold.',
         priceCents: 18000,
-        image: 'drink.jpg',
+        image: 'lemonade.jpg',
       },
       {
         name: 'Soft Drink',
         description: 'Chilled can, 345ml.',
         priceCents: 12000,
+        image: 'cola.jpg',
       },
     ],
   },
