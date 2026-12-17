@@ -3,7 +3,7 @@ import { cookies } from 'next/headers'
 import { db, pool } from './db/client'
 import { ensureSchema } from './db/migrations'
 import { admin, sessions } from './db/schema'
-import { adminIpAllowlist, env, webOrigins } from './env'
+import { adminIpAllowlist, assertEnv, env, webOrigins } from './env'
 import { ApiError, errorResponse, json } from './lib/errors'
 import { randomToken, sha256hex, sign, timingSafeEqualStr, unsign } from './lib/tokens'
 
@@ -114,6 +114,7 @@ export function route(
     nextCtx: { params: Promise<Record<string, string>> },
   ): Promise<Response> => {
     try {
+      assertEnv() // strict env check, once per instance (builds run without secrets)
       await ensureSchema(pool) // self-migrating: fresh database bootstraps itself
       const ip = clientIp(req)
       await rateLimit(`global:${ip}`, 300, 60_000)

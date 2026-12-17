@@ -13,10 +13,10 @@ try {
 
 import { z } from 'zod'
 
-const envSchema = z.object({
-  DATABASE_URL: z.string().min(1),
-  SESSION_SECRET: z.string().min(32),
-  OTP_PEPPER: z.string().min(32),
+const fields = {
+  DATABASE_URL: z.string().default(''),
+  SESSION_SECRET: z.string().default(''),
+  OTP_PEPPER: z.string().default(''),
   CONTACT_RETENTION_DAYS: z.coerce.number().int().positive().default(90),
   ADMIN_IP_ALLOWLIST: z.string().default(''),
   WEB_ORIGINS: z.string().default(''), // extra CSRF origins beyond same-origin
@@ -27,26 +27,44 @@ const envSchema = z.object({
     .transform((v) => v !== 'false' && v !== '0'),
   TURNSTILE_SITE_KEY: z.string().default(''),
   TURNSTILE_SECRET_KEY: z.string().default(''),
-  SMTP_HOST: z.string().min(1),
+  SMTP_HOST: z.string().default(''),
   SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_USER: z.string().default(''),
+  SMTP_PASS: z.string().default(''),
+  MAIL_FROM: z.string().default(''),
+  ADMIN_USERNAME: z.string().min(1).default('admin'),
+  ADMIN_PASSWORD: z.string().default('change-this-password-123'),
+}
+
+// Permissive at import: `next build` evaluates route modules without runtime
+// secrets present, and a missing value must fail the request — not the build.
+export const env = z.object(fields).parse(process.env)
+
+const strictSchema = z.object({
+  ...fields,
+  DATABASE_URL: z.string().min(1),
+  SESSION_SECRET: z.string().min(32),
+  OTP_PEPPER: z.string().min(32),
+  SMTP_HOST: z.string().min(1),
   SMTP_USER: z.string().min(1),
   SMTP_PASS: z.string().min(1),
   MAIL_FROM: z.string().min(1),
-  ADMIN_USERNAME: z.string().min(1).default('admin'),
-  ADMIN_PASSWORD: z.string().default('change-this-password-123'),
 })
 
-const parsed = envSchema.safeParse(process.env)
-if (!parsed.success) {
-  // Throwing (not exiting): on serverless this fails the request loudly and
-  // survives into the next one once the dashboard env is complete.
-  throw new Error(
-    'Invalid environment configuration: ' +
-      parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '),
-  )
-}
+let checked = false
 
-export const env = parsed.data
+/** Strict check, once per instance, on the first request. */
+export function assertEnv() {
+  if (checked) return
+  const parsed = strictSchema.safeParse(process.env)
+  if (!parsed.success) {
+    throw new Error(
+      'Invalid environment configuration: ' +
+        parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '),
+    )
+  }
+  checked = true
+}
 
 export const adminIpAllowlist = env.ADMIN_IP_ALLOWLIST.split(',')
   .map((s) => s.trim())
