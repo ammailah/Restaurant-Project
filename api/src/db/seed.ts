@@ -38,7 +38,7 @@ async function seedAdmin() {
   console.log(`Username: ${env.ADMIN_USERNAME}`)
   console.log('Enroll 2FA in your authenticator app (scan once, then keep it safe):')
   console.log(
-    `otpauth://totp/SaltLine:${env.ADMIN_USERNAME}?secret=${totpSecret}&issuer=SaltLine`,
+    `otpauth://totp/Saltys:${env.ADMIN_USERNAME}?secret=${totpSecret}&issuer=Saltys`,
   )
   console.log('──────────────────────────────────────────────────────────────\n')
 }
@@ -120,7 +120,7 @@ async function seedPromos() {
   if (existing) return
   await db.insert(promoCodes).values([
     {
-      code: 'SUNSET10',
+      code: 'SALTY10',
       type: 'PERCENT',
       value: 10,
       description: '10% off your pickup order',
@@ -128,11 +128,11 @@ async function seedPromos() {
       isActive: true,
     },
     {
-      code: 'SHORELINE5',
+      code: 'COMBO100',
       type: 'FIXED',
-      value: 500,
-      description: '$5 off orders over $25',
-      minOrderCents: 2500,
+      value: 10000,
+      description: 'Rs 100 off orders over Rs 1,500',
+      minOrderCents: 150000,
       usageLimit: 100,
       expiresAt: new Date(Date.now() + 30 * 86_400_000),
       isActive: true,

@@ -9,6 +9,7 @@
   --c-ink-soft: #4c5f6b;
   --c-sea: #0f3a52;
   --c-coral: #dd5533;
+  --c-yellow: #f7b500;
   --c-line: rgba(27, 42, 50, 0.14);
   --c-card: #faf6ee;
   --hero-filter: none;
@@ -112,8 +113,8 @@ body::before {
     transition: 0s;
   }
   .btn-primary {
-    background: var(--c-coral);
-    color: #faf6ee;
+    background: var(--c-yellow);
+    color: #16242c;
   }
   .btn-primary:hover {
     filter: brightness(1.06);
@@ -336,7 +337,7 @@ body::before {
   margin-top: 1.1rem;
 }
 .story-accent {
-  color: #e97b5b;
+  color: #ffc531;
 }
 .story-text {
   margin-top: 1.5rem;

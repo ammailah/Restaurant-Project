@@ -7,9 +7,9 @@ import Cursor from '@/components/Cursor'
 import PromoPopup from '@/components/PromoPopup'
 
 export const metadata: Metadata = {
-  title: 'The Salt Line — Seafood, straight off the boat',
+  title: "Salty's — Burgers, Broast & Fries",
   description:
-    'Order ahead for pickup from The Salt Line. Grilled fish, chowder and chips, cooked at the harbour.',
+    "Order ahead for pickup from Salty's. Big burgers, crispy broast, loaded fries and cold shakes — pay in cash at the counter.",
 }
 
 export const viewport: Viewport = {

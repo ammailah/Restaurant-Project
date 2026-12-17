@@ -17,7 +17,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <header className="flex flex-wrap items-center gap-4 border-b border-slate-300 bg-white px-6 py-4">
         <Link href="/admin/orders" className="text-xl font-extrabold tracking-tight">
-          The Salt Line · Kitchen
+          Salty&apos;s · Kitchen
         </Link>
         <nav className="flex flex-wrap gap-1">
           {links.map(([href, label]) => (

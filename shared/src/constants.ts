@@ -23,6 +23,6 @@ export const MAX_OPTIONS_PER_ITEM = 12
 
 export const CUSTOMER_POLL_MS = 10_000
 
-export const CURRENCY = '$'
+export const CURRENCY = 'Rs '
 
-export const RESTAURANT_NAME = 'The Salt Line'
+export const RESTAURANT_NAME = "Salty's"

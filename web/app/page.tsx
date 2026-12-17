@@ -6,7 +6,6 @@ import { RESTAURANT_NAME } from '@saltline/shared'
 import { api } from '@/lib/api'
 import { FALLBACK_MENU } from '@/lib/fallback-menu'
 import { useCart } from '@/lib/cart'
-import { money } from '@/lib/format'
 import MenuCard, { type AddPayload } from '@/components/MenuCard'
 import CartDrawer, { openCart } from '@/components/CartDrawer'
 import NightSky from '@/components/NightSky'
@@ -17,7 +16,7 @@ interface State {
 }
 
 const TICKER_TEXT =
-  'Fresh off the boat · Order ahead · Collect & pay · Cash at the counter · Pickup only · Live order page · '
+  'Fresh off the fryer · Order ahead · Collect & pay · Cash at the counter · Burgers · Broast · Loaded fries · Cold shakes · '
 
 export default function Home() {
   // SSR renders the bundled sample board instantly; live API data replaces it
@@ -107,17 +106,17 @@ export default function Home() {
       {/* ── hero ────────────────────────────────────────────── */}
       <section className="relative mx-auto grid max-w-[1400px] grid-cols-1 items-end gap-8 px-5 pb-16 pt-10 md:grid-cols-12 md:px-10 md:pb-20 md:pt-16">
         <div className="md:col-span-7">
-          <p className="kicker">Harbour Road · Pickup only</p>
+          <p className="kicker">Wah Cantt · Pickup only</p>
           <h1 className="display hero-title mt-4">
-            Seafood
+            Fresh off
             <br />
-            worth the
+            the
             <br />
-            <span style={{ color: 'var(--c-coral)' }}>walk.</span>
+            <span style={{ color: 'var(--c-coral)' }}>fryer.</span>
           </h1>
           <p className="mt-8 max-w-md text-lg leading-relaxed" style={{ color: 'var(--c-ink-soft)' }}>
-            We cook what the boats bring in each morning. Order ahead, collect at the counter,
-            pay in cash when you pick up.
+            Big burgers, crispy broast and loaded fries, made to order. Order ahead, collect at
+            the counter, pay in cash when you pick up.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             {closed ? (
@@ -125,7 +124,7 @@ export default function Home() {
                 <p className="display text-2xl">We&apos;re resting.</p>
                 <p className="mt-2 text-sm" style={{ color: 'var(--c-ink-soft)' }}>
                   The kitchen is closed for now. You can browse the menu — ordering opens when
-                  we&apos;re back at the grill.
+                  we&apos;re back at the fryer.
                 </p>
               </div>
             ) : (
@@ -150,7 +149,7 @@ export default function Home() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/hero.jpg"
-              alt="Grilled sea bass on a sun-washed table at The Salt Line"
+              alt="Salty's smash burger with fries and a thick shake"
               width={800}
               height={1000}
               className="hero-img parallax-img h-full w-full object-cover"
@@ -160,7 +159,7 @@ export default function Home() {
             className="mt-3 text-right text-xs uppercase tracking-[0.22em]"
             style={{ color: 'var(--c-ink-soft)' }}
           >
-            Grilled sea bass · today&apos;s catch
+            Salty&apos;s Smash Burger · made to order
           </p>
         </div>
       </section>
@@ -177,14 +176,13 @@ export default function Home() {
       <section className="story-band">
         <div className="story-band-inner">
           <div className="story-copy reveal">
-            <p className="kicker">Since sunrise</p>
+            <p className="kicker">Made to order</p>
             <h2 className="display story-title">
-              We cook what the <span className="story-accent">boats</span> bring in.
+              Made when <span className="story-accent">you order</span>.
             </h2>
             <p className="story-text">
-              The morning catch lands at the quay and the board changes with it. Your order gets a
-              live page — prep time and all — while we cook. Collect at the counter, pay in cash.
-              That&apos;s the whole deal.
+              We prep the patties and marinate the chicken every morning, then cook the moment
+              your order lands. Collect at the counter, pay in cash. That&apos;s the whole deal.
             </p>
             <dl className="story-facts">
               <div>
@@ -204,8 +202,8 @@ export default function Home() {
           <div className="story-img-wrap">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/harbour.jpg"
-              alt="Fishing boats moored at the quay at sunrise"
+              src="/kitchen.jpg"
+              alt="Fries coming out of the fryer at Salty's"
               width={1200}
               height={800}
               loading="lazy"
@@ -220,7 +218,7 @@ export default function Home() {
         <div className="reveal flex flex-wrap items-baseline justify-between gap-4 pt-20">
           <h2 className="display section-title">The board</h2>
           <p className="max-w-xs text-sm" style={{ color: 'var(--c-ink-soft)' }}>
-            Prices are per plate. Tell us about allergies in the notes — we&apos;ll call if we
+            Prices are per item. Tell us about allergies in the notes — we&apos;ll call if we
             need to.
           </p>
         </div>
@@ -253,9 +251,9 @@ export default function Home() {
           <div>
             <p className="display text-3xl">{RESTAURANT_NAME}</p>
             <p className="mt-2 text-sm" style={{ color: 'var(--c-ink-soft)' }}>
-              Harbour Road, by the old lighthouse.
+              Main Road, Wah Cantt.
               <br />
-              Pickup only · cash at the counter.
+              Burgers, broast &amp; fries — pickup only, cash at the counter.
             </p>
           </div>
           <div>
@@ -272,14 +270,14 @@ export default function Home() {
             </p>
             <p className="mt-2 text-sm">
               Call the counter:{' '}
-              <a href="tel:+15550123" className="link-underline">
-                +1 (555) 0123
+              <a href="tel:+923001234567" className="link-underline">
+                0300 1234567
               </a>
             </p>
           </div>
         </div>
         <p className="text-xs" style={{ color: 'var(--c-ink-soft)' }}>
-          © {new Date().getFullYear()} {RESTAURANT_NAME}. Prices shown in {money(0).slice(0, 1)}.
+          © {new Date().getFullYear()} {RESTAURANT_NAME}. Prices in Pakistani Rupees (Rs).
         </p>
       </footer>
 
