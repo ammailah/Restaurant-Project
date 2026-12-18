@@ -30,7 +30,8 @@ export default function Home() {
   useEffect(() => {
     api
       .get<{ categories: MenuCategory[] }>('/menu')
-      .then((m) => setMenu(m.categories))
+      // Keep the bundled board until the live one has items (fresh database).
+      .then((m) => m.categories.length > 0 && setMenu(m.categories))
       .catch(() => {})
     api
       .get<State>('/state')
