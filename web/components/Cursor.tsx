@@ -13,6 +13,8 @@ export default function Cursor() {
     const dot = dotRef.current
     const ring = ringRef.current
     if (!dot || !ring) return
+    // Hide the native pointer only while the custom cursor is actually running.
+    document.body.classList.add('has-cursor')
 
     let x = -100
     let y = -100
@@ -39,6 +41,7 @@ export default function Cursor() {
     window.addEventListener('mousemove', move)
     raf = requestAnimationFrame(loop)
     return () => {
+      document.body.classList.remove('has-cursor')
       window.removeEventListener('mousemove', move)
       cancelAnimationFrame(raf)
     }

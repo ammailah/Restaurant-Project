@@ -86,17 +86,17 @@ export default function AdminHistory() {
           To
           <input className="admin-input" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
         </label>
-        <button type="submit" className="admin-btn bg-slate-900 text-white">
+        <button type="submit" className="admin-btn admin-btn-primary">
           Filter
         </button>
       </form>
 
-      <p className="mt-4 text-sm text-slate-500">{total} order{total === 1 ? '' : 's'}</p>
+      <p className="mt-4 text-sm muted">{total} order{total === 1 ? '' : 's'}</p>
 
-      <div className="mt-4 overflow-x-auto rounded-2xl border border-slate-300 bg-white">
+      <div className="mt-4 overflow-x-auto admin-panel">
         <table className="w-full text-left text-base">
           <thead>
-            <tr className="border-b border-slate-300 text-slate-500">
+            <tr className="border-b admin-line muted">
               <th className="p-3">Placed</th>
               <th className="p-3">Customer</th>
               <th className="p-3">Contact</th>
@@ -107,26 +107,26 @@ export default function AdminHistory() {
           </thead>
           <tbody>
             {orders.map((o) => (
-              <tr key={o.id} className="border-b border-slate-200">
+              <tr key={o.id} className="border-b admin-line">
                 <td className="p-3 whitespace-nowrap">{dayTime(o.createdAt)}</td>
-                <td className="p-3">{o.customerName ?? <span className="text-slate-400">purged</span>}</td>
-                <td className="p-3 text-sky-800">
+                <td className="p-3">{o.customerName ?? <span className="muted">purged</span>}</td>
+                <td className="p-3 link-sea">
                   {o.customerPhone ?? '—'}
-                  {o.customerEmail ? <span className="block text-xs text-slate-500">{o.customerEmail}</span> : null}
+                  {o.customerEmail ? <span className="block text-xs muted">{o.customerEmail}</span> : null}
                 </td>
                 <td className="p-3">
                   <StatusBadge status={o.status} />
                 </td>
                 <td className="p-3 font-semibold">
                   {money(o.totalCents)}
-                  {o.promoCodeText && <span className="ml-1 text-xs text-emerald-800">({o.promoCodeText})</span>}
+                  {o.promoCodeText && <span className="ml-1 text-xs text-green-t">({o.promoCodeText})</span>}
                 </td>
-                <td className="max-w-[260px] p-3 text-sm text-slate-600">{o.cancelReason ?? '—'}</td>
+                <td className="max-w-[260px] p-3 text-sm muted">{o.cancelReason ?? '—'}</td>
               </tr>
             ))}
             {orders.length === 0 && (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-slate-500">
+                <td colSpan={6} className="p-8 text-center muted">
                   No orders match.
                 </td>
               </tr>
@@ -136,13 +136,13 @@ export default function AdminHistory() {
       </div>
 
       <div className="mt-5 flex items-center gap-3">
-        <button type="button" className="admin-btn border border-slate-300" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+        <button type="button" className="admin-btn" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
           ← Prev
         </button>
         <span className="font-semibold">Page {page}</span>
         <button
           type="button"
-          className="admin-btn border border-slate-300"
+          className="admin-btn"
           disabled={page * pageSize >= total}
           onClick={() => setPage((p) => p + 1)}
         >

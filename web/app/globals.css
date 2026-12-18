@@ -273,17 +273,168 @@ body::before {
   .cursor-ring {
     display: none;
   }
-  body.has-cursor {
+  /* Restore the native pointer everywhere — the custom cursor is off. */
+  body.has-cursor,
+  body.has-cursor a,
+  body.has-cursor button,
+  body.has-cursor [data-cursor] {
     cursor: auto;
   }
 }
 
-/* Forms & tables for admin — plain, fast, large targets */
+/* ── Admin — same coastal-punchy theme, kept fast and tablet-usable ── */
 .admin-btn {
-  @apply rounded-xl px-5 py-3 text-base font-semibold transition-colors;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-base font-semibold transition-colors;
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  color: var(--c-ink);
+}
+.admin-btn:hover {
+  border-color: var(--c-coral);
 }
 .admin-input {
-  @apply rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900;
+  @apply rounded-lg px-3 py-2 text-base;
+  background: var(--c-bg-soft);
+  border: 1px solid var(--c-line);
+  color: var(--c-ink);
+}
+.admin-input:focus {
+  border-color: var(--c-coral);
+}
+.admin-panel {
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  border-radius: 22px;
+}
+.admin-panel-danger {
+  background: #f9e4dc;
+  border-color: #e09b86;
+}
+.admin-error {
+  background: #f9e4dc;
+  color: #a2341f;
+  border-radius: 14px;
+  padding: 0.85rem 1.15rem;
+  font-weight: 600;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.admin-btn-primary {
+  background: var(--c-yellow);
+  border-color: var(--c-yellow);
+  color: #16242c;
+}
+.admin-btn-dark {
+  background: var(--c-sea);
+  border-color: var(--c-sea);
+  color: var(--c-bg-soft);
+}
+.admin-btn-green {
+  background: #2e9e5b;
+  border-color: #2e9e5b;
+  color: #fff;
+}
+.admin-btn-amber {
+  background: #f2c078;
+  border-color: #f2c078;
+  color: #5c3d10;
+}
+.admin-btn-sky {
+  background: #bfd8e8;
+  border-color: #bfd8e8;
+  color: #0f3a52;
+}
+.admin-btn-orange {
+  background: #e07b39;
+  border-color: #e07b39;
+  color: #fff;
+}
+.admin-btn-danger {
+  background: transparent;
+  border: 2px solid var(--c-coral);
+  color: var(--c-coral);
+}
+.admin-btn-danger-solid {
+  background: var(--c-coral);
+  border-color: var(--c-coral);
+  color: #fff;
+}
+.admin-chip-on {
+  background: var(--c-sea);
+  border-color: var(--c-sea);
+  color: var(--c-bg-soft);
+}
+.admin-line {
+  border-color: var(--c-line);
+}
+.admin-line-danger {
+  border-color: #e09b86;
+}
+.admin-line-flash {
+  border-color: var(--c-yellow);
+}
+.admin-bg {
+  background: var(--c-card);
+}
+.admin-bg-soft {
+  background: rgba(27, 42, 50, 0.06);
+}
+.admin-bg-danger {
+  background: #f9e4dc;
+}
+.admin-bg-green {
+  background: #d9efe2;
+}
+.admin-bg-amber {
+  background: #faf0d8;
+}
+.admin-bg-sky {
+  background: #bfd8e8;
+}
+.admin-text-cream {
+  color: #fff;
+}
+.muted {
+  color: var(--c-ink-soft);
+}
+.link-sea {
+  color: var(--c-sea);
+  text-decoration: underline;
+}
+.text-danger {
+  color: #a2341f;
+}
+.text-green-t {
+  color: #1c5c38;
+}
+.text-amber-t {
+  color: #5c3d10;
+}
+.text-sky-t {
+  color: #0f3a52;
+}
+
+/* Menu cards — photo-forward, no panel backgrounds. */
+.menu-card-photo {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+}
+.price-pill {
+  background: var(--c-yellow);
+  color: #16242c;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 0.35rem 0.95rem;
+  border-radius: 999px;
+  white-space: nowrap;
 }
 
 /* Marquee ticker strip — editorial rhythm between hero and story. */

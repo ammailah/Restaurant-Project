@@ -86,9 +86,9 @@ export default function MenuCard({
   }
 
   return (
-    <article className={`card group flex flex-col ${compact ? '' : 'overflow-hidden'}`}>
+    <article className={`group flex flex-col ${compact ? '' : ''}`}>
       {item.imagePath && !compact && (
-        <div className="relative overflow-hidden" style={{ aspectRatio: '4 / 3' }}>
+        <div className="menu-card-photo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={item.imagePath.startsWith('/') ? item.imagePath : `/api/uploads/${item.imagePath}`}
@@ -96,7 +96,7 @@ export default function MenuCard({
             loading="lazy"
             width={640}
             height={480}
-            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.05]"
             style={{ filter: 'var(--hero-filter)' }}
           />
           {item.isSoldOut && (
@@ -106,10 +106,10 @@ export default function MenuCard({
           )}
         </div>
       )}
-      <div className="flex flex-1 flex-col gap-3 p-5">
+      <div className={`flex flex-1 flex-col gap-3 ${compact ? 'p-2' : 'pt-4'}`}>
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="display text-2xl leading-tight">{item.name}</h3>
-          <span className="whitespace-nowrap font-semibold">{money(item.priceCents)}</span>
+          <span className="price-pill">{money(item.priceCents)}</span>
         </div>
         {item.description && (
           <p className="text-sm leading-relaxed" style={{ color: 'var(--c-ink-soft)' }}>

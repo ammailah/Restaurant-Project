@@ -19,6 +19,7 @@ export default function PromoPopup() {
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
+    if (window.location.pathname !== '/') return // public homepage only
     if (sessionStorage.getItem(SEEN_KEY)) return
     let cancelled = false
     const t = setTimeout(async () => {

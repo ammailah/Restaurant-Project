@@ -124,18 +124,18 @@ export default function AdminMenu() {
     void guard(() => api.post(path, { ids }))
   }
 
-  if (!data) return <p className="text-slate-500">Loading menu…</p>
+  if (!data) return <p className="muted">Loading menu…</p>
 
   return (
     <div className="flex flex-col gap-10">
-      {error && <p className="rounded-xl bg-red-100 px-4 py-3 font-semibold text-red-800">{error}</p>}
+      {error && <p className="admin-error">{error}</p>}
 
       {/* ── categories ─────────────────────────────────── */}
       <section>
         <h1 className="text-2xl font-extrabold tracking-tight">Categories</h1>
         <ul className="mt-4 flex flex-col gap-2">
           {data.categories.map((c) => (
-            <li key={c.id} className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-300 bg-white p-3">
+            <li key={c.id} className="flex flex-wrap items-center gap-2 admin-panel p-3">
               <input
                 className="admin-input max-w-xs"
                 defaultValue={c.name}
@@ -144,15 +144,15 @@ export default function AdminMenu() {
                   void guard(() => api.patch(`/admin/categories/${c.id}`, { name: e.target.value }))
                 }
               />
-              <button type="button" className="rounded border border-slate-300 px-3 py-1.5" onClick={() => move(data.categories, c.id, -1, '/admin/categories/reorder')}>
+              <button type="button" className="rounded border admin-line px-3 py-1.5" onClick={() => move(data.categories, c.id, -1, '/admin/categories/reorder')}>
                 ↑
               </button>
-              <button type="button" className="rounded border border-slate-300 px-3 py-1.5" onClick={() => move(data.categories, c.id, 1, '/admin/categories/reorder')}>
+              <button type="button" className="rounded border admin-line px-3 py-1.5" onClick={() => move(data.categories, c.id, 1, '/admin/categories/reorder')}>
                 ↓
               </button>
               <button
                 type="button"
-                className="ml-auto rounded border border-red-300 px-3 py-1.5 text-red-700"
+                className="ml-auto rounded border admin-line-danger px-3 py-1.5 text-danger"
                 onClick={() => {
                   if (window.confirm(`Delete "${c.name}"?`)) void guard(() => api.del(`/admin/categories/${c.id}`))
                 }}
@@ -173,7 +173,7 @@ export default function AdminMenu() {
           }}
         >
           <input className="admin-input max-w-xs" placeholder="New category" required value={newCat} onChange={(e) => setNewCat(e.target.value)} />
-          <button type="submit" className="admin-btn bg-slate-900 text-white">
+          <button type="submit" className="admin-btn admin-btn-primary">
             Add category
           </button>
         </form>
@@ -185,7 +185,7 @@ export default function AdminMenu() {
           <h1 className="text-2xl font-extrabold tracking-tight">Items</h1>
           <button
             type="button"
-            className="admin-btn bg-slate-900 text-white"
+            className="admin-btn admin-btn-primary"
             onClick={() => {
               setEditItemId('new')
               setItemForm({ ...emptyItem, categoryId: data.categories[0]?.id ?? '' })
@@ -198,7 +198,7 @@ export default function AdminMenu() {
 
         {editItemId && (
           <form
-            className="mt-4 rounded-2xl border border-slate-300 bg-white p-5"
+            className="mt-4 admin-panel p-5"
             onSubmit={(e) => {
               e.preventDefault()
               void saveItem()
@@ -237,7 +237,7 @@ export default function AdminMenu() {
                     <button
                       key={g.id}
                       type="button"
-                      className={`rounded-full border px-4 py-2 font-semibold ${on ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300'}`}
+                      className={`rounded-full border px-4 py-2 font-semibold ${on ? 'admin-chip-on' : 'admin-line'}`}
                       onClick={() =>
                         setItemGroups((prev) => (on ? prev.filter((x) => x !== g.id) : [...prev, g.id]))
                       }
@@ -249,10 +249,10 @@ export default function AdminMenu() {
               </div>
             </fieldset>
             <div className="mt-5 flex gap-2">
-              <button type="submit" className="admin-btn bg-emerald-700 text-white">
+              <button type="submit" className="admin-btn admin-btn-green">
                 Save item
               </button>
-              <button type="button" className="admin-btn border border-slate-300" onClick={() => setEditItemId(null)}>
+              <button type="button" className="admin-btn" onClick={() => setEditItemId(null)}>
                 Cancel
               </button>
             </div>
@@ -264,28 +264,28 @@ export default function AdminMenu() {
           if (!items.length) return null
           return (
             <div key={c.id} className="mt-6">
-              <h2 className="text-lg font-bold text-slate-600">{c.name}</h2>
+              <h2 className="text-lg font-bold muted">{c.name}</h2>
               <ul className="mt-2 flex flex-col gap-2">
                 {items.map((item) => (
-                  <li key={item.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-300 bg-white p-3">
+                  <li key={item.id} className="flex flex-wrap items-center gap-3 admin-panel p-3">
                     {item.imagePath ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={`/api/uploads/${item.imagePath}`} alt="" className="h-12 w-12 rounded-lg object-cover" />
                     ) : (
-                      <div className="h-12 w-12 rounded-lg bg-slate-200" />
+                      <div className="h-12 w-12 rounded-lg admin-bg-soft" />
                     )}
                     <div>
                       <p className="font-bold">{item.name}</p>
-                      <p className="text-sm text-slate-500">{money(item.priceCents)}</p>
+                      <p className="text-sm muted">{money(item.priceCents)}</p>
                     </div>
                     <button
                       type="button"
-                      className={`rounded-full px-3 py-1.5 text-sm font-semibold ${item.isSoldOut ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-900'}`}
+                      className={`rounded-full px-3 py-1.5 text-sm font-semibold ${item.isSoldOut ? 'admin-bg-danger text-danger' : 'admin-bg-green text-green-t'}`}
                       onClick={() => void guard(() => api.post(`/admin/items/${item.id}/sold-out`, { isSoldOut: !item.isSoldOut }))}
                     >
                       {item.isSoldOut ? 'Sold out' : 'Available'}
                     </button>
-                    <label className="rounded-full border border-slate-300 px-3 py-1.5 text-sm font-semibold">
+                    <label className="rounded-full border admin-line px-3 py-1.5 text-sm font-semibold">
                       Image
                       <input
                         type="file"
@@ -297,12 +297,12 @@ export default function AdminMenu() {
                         }}
                       />
                     </label>
-                    <button type="button" className="rounded-full border border-slate-300 px-3 py-1.5 text-sm font-semibold" onClick={() => startEditItem(item)}>
+                    <button type="button" className="rounded-full border admin-line px-3 py-1.5 text-sm font-semibold" onClick={() => startEditItem(item)}>
                       Edit
                     </button>
                     <button
                       type="button"
-                      className="ml-auto rounded-full border border-red-300 px-3 py-1.5 text-sm text-red-700"
+                      className="ml-auto rounded-full border admin-line-danger px-3 py-1.5 text-sm text-danger"
                       onClick={() => {
                         if (window.confirm(`Delete "${item.name}"?`)) void guard(() => api.del(`/admin/items/${item.id}`))
                       }}
@@ -322,7 +322,7 @@ export default function AdminMenu() {
         <h1 className="text-2xl font-extrabold tracking-tight">Option groups</h1>
         <div className="mt-4 grid gap-4 lg:grid-cols-2">
           {data.optionGroups.map((g) => (
-            <div key={g.id} className="rounded-2xl border border-slate-300 bg-white p-4">
+            <div key={g.id} className="admin-panel p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <input
                   className="admin-input max-w-[180px]"
@@ -342,7 +342,7 @@ export default function AdminMenu() {
                 </select>
                 <button
                   type="button"
-                  className="ml-auto rounded border border-red-300 px-3 py-1.5 text-red-700"
+                  className="ml-auto rounded border admin-line-danger px-3 py-1.5 text-danger"
                   onClick={() => {
                     if (window.confirm(`Delete "${g.name}"?`)) void guard(() => api.del(`/admin/option-groups/${g.id}`))
                   }}
@@ -373,14 +373,14 @@ export default function AdminMenu() {
                     />
                     <button
                       type="button"
-                      className="rounded border border-slate-300 px-2.5 py-1.5 text-sm"
+                      className="rounded border admin-line px-2.5 py-1.5 text-sm"
                       onClick={() => void guard(() => api.patch(`/admin/options/${o.id}`, { isSoldOut: !o.isSoldOut }))}
                     >
                       {o.isSoldOut ? 'Out' : 'In'}
                     </button>
                     <button
                       type="button"
-                      className="ml-auto rounded border border-red-300 px-2.5 py-1.5 text-sm text-red-700"
+                      className="ml-auto rounded border admin-line-danger px-2.5 py-1.5 text-sm text-danger"
                       onClick={() => void guard(() => api.del(`/admin/options/${o.id}`))}
                     >
                       ×
@@ -419,7 +419,7 @@ export default function AdminMenu() {
               <option value="MULTIPLE">Multiple</option>
             </select>
           </label>
-          <button type="submit" className="admin-btn bg-slate-900 text-white">
+          <button type="submit" className="admin-btn admin-btn-primary">
             Add group
           </button>
         </form>
@@ -451,7 +451,7 @@ function AddOptionForm({ groupId, onAdded }: { groupId: string; onAdded: () => P
     >
       <input className="admin-input max-w-[160px]" placeholder="New option" required value={name} onChange={(e) => setName(e.target.value)} />
       <input className="admin-input max-w-[100px]" type="number" title="Delta (cents)" value={delta} onChange={(e) => setDelta(Number(e.target.value))} />
-      <button type="submit" className="rounded border border-slate-300 px-3 py-2 font-semibold">
+      <button type="submit" className="rounded border admin-line px-3 py-2 font-semibold">
         + Option
       </button>
     </form>

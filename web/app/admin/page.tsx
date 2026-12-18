@@ -45,10 +45,11 @@ export default function AdminLogin() {
   }
 
   return (
-    <div className="mx-auto max-w-md pt-16">
-      <h1 className="text-3xl font-extrabold tracking-tight">Kitchen sign in</h1>
+    <div className="mx-auto max-w-md pt-12">
+      <p className="kicker">Salty&apos;s</p>
+      <h1 className="display mt-3 text-5xl">Kitchen sign in</h1>
       {step === 'password' ? (
-        <form onSubmit={submitPassword} className="mt-8 flex flex-col gap-4">
+        <form onSubmit={submitPassword} className="admin-panel mt-8 flex flex-col gap-4 p-7">
           <label className="flex flex-col gap-1.5 font-semibold">
             Username
             <input
@@ -70,13 +71,13 @@ export default function AdminLogin() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </label>
-          {error && <p className="font-semibold text-red-700">{error}</p>}
-          <button type="submit" className="admin-btn bg-slate-900 text-white" disabled={busy}>
+          {error && <p className="font-semibold text-danger">{error}</p>}
+          <button type="submit" className="admin-btn admin-btn-primary" disabled={busy}>
             {busy ? 'Checking…' : 'Continue'}
           </button>
         </form>
       ) : (
-        <form onSubmit={submitCode} className="mt-8 flex flex-col gap-4">
+        <form onSubmit={submitCode} className="admin-panel mt-8 flex flex-col gap-4 p-7">
           <label className="flex flex-col gap-1.5 font-semibold">
             Authenticator code
             <input
@@ -89,8 +90,8 @@ export default function AdminLogin() {
               onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
             />
           </label>
-          {error && <p className="font-semibold text-red-700">{error}</p>}
-          <button type="submit" className="admin-btn bg-slate-900 text-white" disabled={busy || code.length !== 6}>
+          {error && <p className="font-semibold text-danger">{error}</p>}
+          <button type="submit" className="admin-btn admin-btn-primary" disabled={busy || code.length !== 6}>
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
         </form>

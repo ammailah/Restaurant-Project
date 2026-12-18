@@ -75,10 +75,10 @@ export default function AdminPromos() {
   return (
     <div>
       <h1 className="text-2xl font-extrabold tracking-tight">Promo codes</h1>
-      {error && <p className="mt-4 rounded-xl bg-red-100 px-4 py-3 font-semibold text-red-800">{error}</p>}
+      {error && <p className="mt-4 admin-error">{error}</p>}
 
       <form
-        className="mt-6 rounded-2xl border border-slate-300 bg-white p-5"
+        className="mt-6 admin-panel p-5"
         onSubmit={(e) => {
           e.preventDefault()
           void guard(async () => {
@@ -132,13 +132,13 @@ export default function AdminPromos() {
           </label>
         </div>
         <div className="mt-5 flex gap-2">
-          <button type="submit" className="admin-btn bg-slate-900 text-white">
+          <button type="submit" className="admin-btn admin-btn-primary">
             {editId ? 'Save promo' : 'Create promo'}
           </button>
           {editId && (
             <button
               type="button"
-              className="admin-btn border border-slate-300"
+              className="admin-btn"
               onClick={() => {
                 setEditId(null)
                 setForm({ ...blank })
@@ -152,10 +152,10 @@ export default function AdminPromos() {
 
       <ul className="mt-8 flex flex-col gap-3">
         {promos.map((p) => (
-          <li key={p.id} className="flex flex-wrap items-center gap-4 rounded-2xl border border-slate-300 bg-white p-4">
+          <li key={p.id} className="flex flex-wrap items-center gap-4 admin-panel p-4">
             <div>
               <p className="text-lg font-extrabold">{p.code}</p>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm muted">
                 {p.type === 'PERCENT' ? `${p.value}% off` : `${money(p.value)} off`}
                 {p.minOrderCents ? ` · min ${money(p.minOrderCents)}` : ''} · used {p.usedCount}
                 {p.usageLimit ? `/${p.usageLimit}` : ''}
@@ -163,22 +163,22 @@ export default function AdminPromos() {
               </p>
             </div>
             {p.showAsPopup && (
-              <span className="rounded-full bg-amber-200 px-3 py-1 text-sm font-semibold text-amber-950">Popup</span>
+              <span className="pill admin-bg-amber text-amber-t">Popup</span>
             )}
-            <span className={`rounded-full px-3 py-1 text-sm font-semibold ${p.isActive ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200 text-slate-600'}`}>
+            <span className={`rounded-full px-3 py-1 text-sm font-semibold ${p.isActive ? 'admin-bg-green text-green-t' : 'admin-bg-soft muted'}`}>
               {p.isActive ? 'Active' : 'Deactivated'}
             </span>
             <div className="ml-auto flex gap-2">
               <button
                 type="button"
-                className="rounded-full border border-slate-300 px-4 py-1.5 font-semibold"
+                className="rounded-full border admin-line px-4 py-1.5 font-semibold"
                 onClick={() => void guard(() => api.patch(`/admin/promos/${p.id}`, { isActive: !p.isActive }))}
               >
                 {p.isActive ? 'Deactivate' : 'Activate'}
               </button>
               <button
                 type="button"
-                className="rounded-full border border-slate-300 px-4 py-1.5 font-semibold"
+                className="rounded-full border admin-line px-4 py-1.5 font-semibold"
                 onClick={() => {
                   setEditId(p.id)
                   setForm({
@@ -199,7 +199,7 @@ export default function AdminPromos() {
               </button>
               <button
                 type="button"
-                className="rounded-full border border-red-300 px-4 py-1.5 text-red-700"
+                className="rounded-full border admin-line-danger px-4 py-1.5 text-danger"
                 onClick={() => {
                   if (window.confirm(`Delete ${p.code}?`)) void guard(() => api.del(`/admin/promos/${p.id}`))
                 }}

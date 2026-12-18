@@ -36,16 +36,16 @@ interface Settings {
 
 const NEXT_ACTIONS: Partial<Record<OrderStatus, { to: OrderStatus; label: string; cls: string }[]>> = {
   RECEIVED: [
-    { to: 'SEEN', label: 'Seen', cls: 'bg-sky-200 text-sky-950' },
-    { to: 'PREPARING', label: 'Start preparing', cls: 'bg-amber-300 text-amber-950' },
-    { to: 'READY', label: 'Ready', cls: 'bg-green-600 text-white' },
+    { to: 'SEEN', label: 'Seen', cls: 'admin-btn-sky' },
+    { to: 'PREPARING', label: 'Start preparing', cls: 'admin-btn-amber' },
+    { to: 'READY', label: 'Ready', cls: 'admin-btn-green' },
   ],
   SEEN: [
-    { to: 'PREPARING', label: 'Start preparing', cls: 'bg-amber-300 text-amber-950' },
-    { to: 'READY', label: 'Ready', cls: 'bg-green-600 text-white' },
+    { to: 'PREPARING', label: 'Start preparing', cls: 'admin-btn-amber' },
+    { to: 'READY', label: 'Ready', cls: 'admin-btn-green' },
   ],
-  PREPARING: [{ to: 'READY', label: 'Ready for pickup', cls: 'bg-green-600 text-white' }],
-  READY: [{ to: 'COMPLETED', label: 'Picked up', cls: 'bg-slate-900 text-white' }],
+  PREPARING: [{ to: 'READY', label: 'Ready for pickup', cls: 'admin-btn-green' }],
+  READY: [{ to: 'COMPLETED', label: 'Picked up', cls: 'admin-btn-dark' }],
 }
 
 export default function AdminOrders() {
@@ -118,9 +118,9 @@ export default function AdminOrders() {
   return (
     <div>
       {/* open / closed / paused */}
-      <div className="mb-8 flex flex-wrap items-center gap-3 rounded-2xl border border-slate-300 bg-white p-5">
+      <div className="mb-8 flex flex-wrap items-center gap-3 admin-panel p-5">
         <div className="mr-4">
-          <p className="text-sm font-semibold uppercase tracking-wide text-slate-500">Restaurant</p>
+          <p className="text-sm font-semibold uppercase tracking-wide muted">Restaurant</p>
           <p className="text-2xl font-extrabold">
             {!settings ? '…' : settings.isOpen ? 'Open for orders' : 'Closed'}
             {settings?.isPaused ? ' · Paused' : ''}
@@ -128,14 +128,14 @@ export default function AdminOrders() {
         </div>
         <button
           type="button"
-          className={`admin-btn ${settings?.isOpen ? 'bg-emerald-700 text-white' : 'bg-slate-900 text-white'}`}
+          className={`admin-btn ${settings?.isOpen ? 'admin-btn-green' : 'admin-btn-dark'}`}
           onClick={() => toggleSetting({ isOpen: !settings?.isOpen })}
         >
           {settings?.isOpen ? 'Close for the night' : 'Open for orders'}
         </button>
         <button
           type="button"
-          className={`admin-btn ${settings?.isPaused ? 'bg-orange-600 text-white' : 'bg-amber-300 text-amber-950'}`}
+          className={`admin-btn ${settings?.isPaused ? 'admin-btn-orange' : 'admin-btn-amber'}`}
           onClick={() => toggleSetting({ isPaused: !settings?.isPaused })}
           disabled={!settings?.isOpen}
         >
@@ -147,11 +147,11 @@ export default function AdminOrders() {
       </div>
 
       <h1 className="text-2xl font-extrabold tracking-tight">
-        Live orders <span className="text-slate-500">({orders.length})</span>
+        Live orders <span className="muted">({orders.length})</span>
       </h1>
 
       {orders.length === 0 ? (
-        <p className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-slate-500">
+        <p className="mt-8 rounded-2xl border border-dashed admin-line admin-bg p-10 text-center muted">
           Nothing on the board. New orders appear here the moment their 30-second change window
           closes.
         </p>
@@ -160,17 +160,17 @@ export default function AdminOrders() {
           {orders.map((o) => (
             <article
               key={o.id}
-              className={`rounded-2xl border bg-white p-5 transition-colors ${
-                flashIds.has(o.id) ? 'border-amber-500 bg-amber-50' : 'border-slate-300'
+              className={`rounded-2xl border admin-bg p-5 transition-colors ${
+                flashIds.has(o.id) ? 'admin-line-flash admin-bg-amber' : 'admin-line'
               }`}
             >
               <div className="flex flex-wrap items-center gap-3">
                 <StatusBadge status={o.status} />
                 <p className="text-lg font-extrabold">{o.customerName ?? 'Customer'}</p>
-                <a href={`tel:${o.customerPhone ?? ''}`} className="text-base text-sky-800 underline">
+                <a href={`tel:${o.customerPhone ?? ''}`} className="text-base link-sea underline">
                   {o.customerPhone ?? '—'}
                 </a>
-                <p className="ml-auto text-sm text-slate-500">at {clockTime(o.createdAt)}</p>
+                <p className="ml-auto text-sm muted">at {clockTime(o.createdAt)}</p>
               </div>
 
               <ul className="mt-4 flex flex-col gap-1.5">
@@ -179,7 +179,7 @@ export default function AdminOrders() {
                     <span>
                       <strong>{l.quantity}×</strong> {l.itemName}
                       {l.options.length > 0 && (
-                        <span className="text-slate-500"> ({l.options.map((op) => op.optionName).join(', ')})</span>
+                        <span className="muted"> ({l.options.map((op) => op.optionName).join(', ')})</span>
                       )}
                     </span>
                     <span className="tabular-nums">{money(l.lineTotalCents)}</span>
@@ -188,14 +188,14 @@ export default function AdminOrders() {
               </ul>
 
               {o.customerNotes && (
-                <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-base">
+                <p className="mt-3 rounded-lg admin-bg-amber px-3 py-2 text-base">
                   <strong>Note:</strong> {o.customerNotes}
                 </p>
               )}
 
               <div className="mt-3 flex flex-wrap items-center gap-2 text-base">
                 {o.discountCents > 0 && (
-                  <span className="rounded-full bg-emerald-100 px-3 py-1 font-semibold text-emerald-900">
+                  <span className="pill admin-bg-green text-green-t">
                     {o.promoCodeText} · −{money(o.discountCents)}
                   </span>
                 )}
@@ -204,13 +204,13 @@ export default function AdminOrders() {
 
               {/* prep time */}
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold text-slate-500">Prep time</span>
+                <span className="text-sm font-semibold muted">Prep time</span>
                 {[15, 20, 30, 45].map((m) => (
                   <button
                     key={m}
                     type="button"
                     className={`rounded-full border px-3 py-1.5 text-base font-semibold ${
-                      o.prepMinutes === m ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300'
+                      o.prepMinutes === m ? 'admin-chip-on' : 'admin-line'
                     }`}
                     onClick={() => void setPrep(o.id, m)}
                   >
@@ -218,7 +218,7 @@ export default function AdminOrders() {
                   </button>
                 ))}
                 {o.prepMinutes !== null && ![15, 20, 30, 45].includes(o.prepMinutes) && (
-                  <span className="rounded-full border border-slate-900 px-3 py-1.5 font-semibold">
+                  <span className="rounded-full border admin-line px-3 py-1.5 font-semibold">
                     {o.prepMinutes} min
                   </span>
                 )}
@@ -239,7 +239,7 @@ export default function AdminOrders() {
                 {o.status !== 'COMPLETED' && o.status !== 'CANCELLED' && (
                   <button
                     type="button"
-                    className="admin-btn border-2 border-red-700 text-lg text-red-800"
+                    className="admin-btn admin-btn-danger"
                     onClick={() => {
                       setCancelId(o.id)
                       setCancelReason('')
@@ -251,7 +251,7 @@ export default function AdminOrders() {
               </div>
 
               {cancelId === o.id && (
-                <form onSubmit={submitCancel} className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4">
+                <form onSubmit={submitCancel} className="mt-4 admin-panel admin-panel-danger p-4">
                   <label className="flex flex-col gap-2 font-semibold">
                     Reason (the customer will see this)
                     <input
@@ -264,10 +264,10 @@ export default function AdminOrders() {
                     />
                   </label>
                   <div className="mt-3 flex gap-2">
-                    <button type="submit" className="admin-btn bg-red-700 text-white">
+                    <button type="submit" className="admin-btn admin-btn-danger-solid">
                       Confirm cancel
                     </button>
-                    <button type="button" className="admin-btn border border-slate-300" onClick={() => setCancelId(null)}>
+                    <button type="button" className="admin-btn" onClick={() => setCancelId(null)}>
                       Keep order
                     </button>
                   </div>
