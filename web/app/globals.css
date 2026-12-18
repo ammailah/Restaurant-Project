@@ -540,24 +540,10 @@ select.field-input {
 
 /* ── cart drawer & promo ─────────────────────────────────────────────────── */
 
-.drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  background: rgba(10, 20, 32, 0.45);
-}
-.drawer {
-  position: fixed;
-  z-index: 81;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(100%, 26rem);
+.drawer-panel {
   background: var(--cream);
   color: var(--ink);
   box-shadow: -30px 0 80px rgba(3, 10, 20, 0.35);
-  display: flex;
-  flex-direction: column;
   animation: drawer-in 0.32s ease;
 }
 @keyframes drawer-in {
@@ -565,20 +551,6 @@ select.field-input {
     transform: translateX(40px);
     opacity: 0;
   }
-}
-.promo-pop {
-  position: fixed;
-  z-index: 85;
-  left: 50%;
-  bottom: 1.5rem;
-  transform: translateX(-50%);
-  width: min(92vw, 24rem);
-  background: var(--ink);
-  color: var(--cream);
-  border-radius: 22px;
-  padding: 1.4rem 1.5rem;
-  box-shadow: 0 30px 80px rgba(3, 10, 20, 0.45);
-  animation: modal-in 0.4s ease;
 }
 
 /* ── night sky canvas ────────────────────────────────────────────────────── */

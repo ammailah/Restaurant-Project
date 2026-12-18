@@ -37,10 +37,7 @@ export default function CartDrawer({ orderingEnabled }: { orderingEnabled: boole
             onClick={() => setOpen(false)}
             aria-hidden="true"
           />
-          <aside
-            className="card absolute right-0 top-0 flex h-full w-[min(430px,100vw)] flex-col rounded-l-2xl p-6"
-            style={{ background: 'var(--c-card)' }}
-          >
+          <aside className="drawer-panel absolute right-0 top-0 flex h-full w-[min(430px,100vw)] flex-col rounded-l-2xl p-6">
             <div className="flex items-center justify-between">
               <h2 className="display text-3xl">Your order</h2>
               <button

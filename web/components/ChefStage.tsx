@@ -67,9 +67,8 @@ export default function ChefStage({
           },
         })
 
-        // 1. hero copy makes way for the kitchen
-        tl.to('#s-heroCopy > *', { y: -80, opacity: 0, stagger: 0.5, duration: 5 }, 0)
-          .to('#s-hint', { opacity: 0, duration: 3 }, 0)
+        // 1. the scroll hint steps aside once the ride starts
+        tl.to('#s-hint', { opacity: 0, duration: 3 }, 0)
 
           // 2. bun bottom, carried in from the left counter
           .to('#s-armR', { rotate: -38, duration: 3 }, 4)
@@ -122,7 +121,10 @@ export default function ChefStage({
           .to('#s-chef', { keyframes: [{ y: -12, duration: 1.6 }, { y: 0, duration: 1.8, ease: 'bounce.out' }] }, 52)
           .fromTo('#s-sparkles', { opacity: 1, scale: 0.2, rotate: -40 }, { opacity: 0, scale: 1.15, rotate: 30, duration: 4, ease: 'power2.out', immediateRender: false }, 53)
 
-          // 9. handoff: the finished burger scrolls on into section two
+          // 9. handoff: the finished burger scrolls on into section two; the
+          // hero copy holds through the whole build and hands over to the
+          // meal beat only at the very end
+          .to('#s-heroCopy > *', { y: -60, opacity: 0, stagger: 0.4, duration: 5 }, 66)
           .to('#s-burger', { x: 130, y: 70, scale: 1.2, duration: 9, ease: 'power2.inOut', transformOrigin: '620px 470px' }, 58)
           .to('#s-kitchen', { y: 170, opacity: 0, duration: 6 }, 58)
           .to('#s-armR', { keyframes: [{ rotate: -70, duration: 1.4 }, { rotate: -95, duration: 1.4 }, { rotate: -78, duration: 1.4 }] }, 58)

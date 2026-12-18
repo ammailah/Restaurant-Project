@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { MenuItem } from '@saltline/shared'
 import { MAX_QTY_PER_ITEM } from '@saltline/shared'
 import { money } from '@/lib/format'
@@ -89,7 +90,7 @@ export default function ItemModal({
     setTimeout(onClose, 700)
   }
 
-  return (
+  return createPortal(
     <div className="modal-backdrop" onClick={onClose} role="presentation">
       <div
         ref={panelRef}
@@ -125,7 +126,7 @@ export default function ItemModal({
 
         <div className="flex items-baseline justify-between gap-3 px-1 pt-4">
           <h2 className="display text-3xl leading-tight">{item.name}</h2>
-          <p className="menu-card-price">{money(item.priceCents)}</p>
+          <p className="menu-card-price whitespace-nowrap">{money(item.priceCents)}</p>
         </div>
         {item.description && (
           <p className="px-1 pt-2 text-base leading-relaxed" style={{ color: 'var(--c-ink-soft)' }}>
@@ -206,11 +207,14 @@ export default function ItemModal({
               <span aria-hidden="true" className="text-lg font-bold leading-none">
                 +
               </span>
-              {item.isSoldOut ? 'Sold out' : added ? 'Added' : `Add · ${money(unitPriceCents * qty)}`}
+              <span className="whitespace-nowrap">
+                {item.isSoldOut ? 'Sold out' : added ? 'Added' : `Add · ${money(unitPriceCents * qty)}`}
+              </span>
             </button>
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
