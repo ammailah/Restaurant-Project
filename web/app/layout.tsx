@@ -3,7 +3,6 @@ import '@fontsource-variable/fraunces'
 import '@fontsource-variable/inter'
 import './globals.css'
 import { CartProvider } from '@/lib/cart'
-import Cursor from '@/components/Cursor'
 import PromoPopup from '@/components/PromoPopup'
 
 export const metadata: Metadata = {
@@ -18,6 +17,10 @@ export const viewport: Viewport = {
   initialScale: 1,
 }
 
+// Per-request rendering so the CSP nonce in middleware.ts matches the scripts
+// Next emits (prerendered pages cache HTML whose scripts carry no nonce).
+export const dynamic = 'force-dynamic'
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
@@ -25,7 +28,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <CartProvider>
           {children}
           <PromoPopup />
-          <Cursor />
         </CartProvider>
       </body>
     </html>

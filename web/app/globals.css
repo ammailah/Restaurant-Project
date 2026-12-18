@@ -222,41 +222,8 @@ body::before {
   }
 }
 
-/* Desktop-only custom cursor affordance */
-@media (pointer: fine) {
-  body.has-cursor,
-  body.has-cursor a,
-  body.has-cursor button,
-  body.has-cursor [data-cursor] {
-    cursor: none;
-  }
-}
-.cursor-dot,
-.cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  z-index: 100;
-  border-radius: 999px;
-}
-.cursor-dot {
-  width: 7px;
-  height: 7px;
-  background: var(--c-coral);
-}
-.cursor-ring {
-  width: 34px;
-  height: 34px;
-  border: 1.5px solid var(--c-coral);
-  opacity: 0.55;
-  transition: width 0.25s ease, height 0.25s ease, opacity 0.25s ease;
-}
-.cursor-ring[data-hover='true'] {
-  width: 54px;
-  height: 54px;
-  opacity: 0.9;
-}
+/* The custom cursor is gone — standard mouse pointer everywhere. */
+
 
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -268,17 +235,6 @@ body::before {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-  .cursor-dot,
-  .cursor-ring {
-    display: none;
-  }
-  /* Restore the native pointer everywhere — the custom cursor is off. */
-  body.has-cursor,
-  body.has-cursor a,
-  body.has-cursor button,
-  body.has-cursor [data-cursor] {
-    cursor: auto;
   }
 }
 
@@ -420,21 +376,54 @@ body::before {
   color: #0f3a52;
 }
 
-/* Menu cards — photo-forward, no panel backgrounds. */
+/* Menu cards — clean product-card system: thin border, meta row, big
+   price, name below, full-width CTA. Product photos on plain backgrounds. */
+.menu-card {
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  border-radius: 20px;
+  padding: 10px;
+  box-shadow: 0 12px 32px rgba(27, 42, 50, 0.07);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.menu-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 46px rgba(27, 42, 50, 0.13);
+}
 .menu-card-photo {
   position: relative;
-  border-radius: 16px;
+  border-radius: 13px;
   overflow: hidden;
   aspect-ratio: 4 / 3;
+  background: #fdfbf6;
 }
-.price-pill {
-  background: var(--c-yellow);
-  color: #16242c;
-  font-weight: 800;
-  font-size: 0.95rem;
-  padding: 0.35rem 0.95rem;
+.menu-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.35rem 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--c-ink-soft);
+}
+.menu-card-meta .dot {
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
-  white-space: nowrap;
+  display: inline-block;
+  background: #2e9e5b;
+}
+.menu-card-meta .dot[data-on='false'] {
+  background: var(--c-coral);
+}
+.menu-card-price {
+  font-family: 'Fraunces Variable', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
 }
 
 /* Marquee ticker strip — editorial rhythm between hero and story. */

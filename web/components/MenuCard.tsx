@@ -15,6 +15,8 @@ export interface AddPayload {
 }
 
 // The one menu card used everywhere (public menu and order editing).
+// Product-card system: left-aligned text, no divider lines, meta row,
+// big price, name below, full-width CTA with an icon.
 export default function MenuCard({
   item,
   onAdd,
@@ -86,7 +88,14 @@ export default function MenuCard({
   }
 
   return (
-    <article className={`group flex flex-col ${compact ? '' : ''}`}>
+    <article className={`group flex flex-col ${compact ? '' : 'menu-card'}`}>
+      {!compact && (
+        <p className="menu-card-meta">
+          <span className="dot" data-on={!item.isSoldOut} aria-hidden="true" />
+          {item.isSoldOut ? 'Sold out' : 'Made to order'}
+        </p>
+      )}
+
       {item.imagePath && !compact && (
         <div className="menu-card-photo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -106,11 +115,39 @@ export default function MenuCard({
           )}
         </div>
       )}
-      <div className={`flex flex-1 flex-col gap-3 ${compact ? 'p-2' : 'pt-4'}`}>
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className="display text-2xl leading-tight">{item.name}</h3>
-          <span className="price-pill">{money(item.priceCents)}</span>
+
+      <div className={`flex flex-1 flex-col gap-2.5 ${compact ? 'p-2' : 'px-2 pb-2 pt-4'}`}>
+        <div className="flex items-center justify-between gap-3">
+          <p className="menu-card-price">{money(item.priceCents)}</p>
+          <div
+            className="flex items-center rounded-full"
+            style={{ border: '1px solid var(--c-line)' }}
+          >
+            <button
+              type="button"
+              aria-label={`Decrease quantity of ${item.name}`}
+              className="px-3 py-1.5 text-base font-semibold"
+              onClick={() => setQty((q) => Math.max(1, q - 1))}
+              disabled={item.isSoldOut}
+            >
+              −
+            </button>
+            <span className="w-7 text-center text-sm font-semibold" aria-live="polite">
+              {qty}
+            </span>
+            <button
+              type="button"
+              aria-label={`Increase quantity of ${item.name}`}
+              className="px-3 py-1.5 text-base font-semibold"
+              onClick={() => setQty((q) => Math.min(MAX_QTY_PER_ITEM, q + 1))}
+              disabled={item.isSoldOut}
+            >
+              +
+            </button>
+          </div>
         </div>
+
+        <h3 className="display text-2xl leading-tight">{item.name}</h3>
         {item.description && (
           <p className="text-sm leading-relaxed" style={{ color: 'var(--c-ink-soft)' }}>
             {item.description}
@@ -119,7 +156,10 @@ export default function MenuCard({
 
         {item.optionGroups.map((g) => (
           <fieldset key={g.id} className="flex flex-col gap-1.5">
-            <legend className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--c-ink-soft)' }}>
+            <legend
+              className="text-xs font-semibold uppercase tracking-wider"
+              style={{ color: 'var(--c-ink-soft)' }}
+            >
               {g.name}
               {g.minSelect > 0 && <span style={{ color: 'var(--c-coral)' }}> *</span>}
             </legend>
@@ -150,39 +190,17 @@ export default function MenuCard({
           </fieldset>
         ))}
 
-        <div className="mt-auto flex items-center gap-3 pt-2">
-          <div className="flex items-center rounded-full border" style={{ borderColor: 'var(--c-line)' }}>
-            <button
-              type="button"
-              aria-label={`Decrease quantity of ${item.name}`}
-              className="px-3 py-2 text-lg font-semibold"
-              onClick={() => setQty((q) => Math.max(1, q - 1))}
-              disabled={item.isSoldOut}
-            >
-              −
-            </button>
-            <span className="w-8 text-center font-semibold" aria-live="polite">
-              {qty}
-            </span>
-            <button
-              type="button"
-              aria-label={`Increase quantity of ${item.name}`}
-              className="px-3 py-2 text-lg font-semibold"
-              onClick={() => setQty((q) => Math.min(MAX_QTY_PER_ITEM, q + 1))}
-              disabled={item.isSoldOut}
-            >
-              +
-            </button>
-          </div>
-          <button
-            type="button"
-            className="btn btn-primary flex-1"
-            onClick={handleAdd}
-            disabled={disabled || item.isSoldOut || missingRequired}
-          >
-            {item.isSoldOut ? 'Sold out' : added ? 'Added' : `Add · ${money(unitPriceCents * qty)}`}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="btn btn-primary mt-auto w-full"
+          onClick={handleAdd}
+          disabled={disabled || item.isSoldOut || missingRequired}
+        >
+          <span aria-hidden="true" className="text-lg font-bold leading-none">
+            +
+          </span>
+          {item.isSoldOut ? 'Sold out' : added ? 'Added' : `Add · ${money(unitPriceCents * qty)}`}
+        </button>
       </div>
     </article>
   )
