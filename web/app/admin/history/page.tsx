@@ -94,7 +94,7 @@ export default function AdminHistory() {
       <p className="mt-4 text-sm muted">{total} order{total === 1 ? '' : 's'}</p>
 
       <div className="mt-4 overflow-x-auto admin-panel">
-        <table className="w-full text-left text-base">
+        <table className="w-full min-w-[640px] text-left text-base">
           <thead>
             <tr className="border-b admin-line muted">
               <th className="p-3">Placed</th>

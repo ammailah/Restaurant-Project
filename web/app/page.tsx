@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { MenuCategory } from '@saltline/shared'
 import { RESTAURANT_NAME } from '@saltline/shared'
 import { api } from '@/lib/api'
@@ -8,6 +8,7 @@ import { FALLBACK_MENU } from '@/lib/fallback-menu'
 import { useCart } from '@/lib/cart'
 import MenuCard, { type AddPayload } from '@/components/MenuCard'
 import CartDrawer, { openCart } from '@/components/CartDrawer'
+import ChefStage from '@/components/ChefStage'
 import NightSky from '@/components/NightSky'
 
 interface State {
@@ -16,7 +17,7 @@ interface State {
 }
 
 const TICKER_TEXT =
-  'Fresh off the fryer · Order ahead · Collect & pay · Cash at the counter · Burgers · Broast · Loaded fries · Cold shakes · '
+  'Salty’s · Johar Town Block B · Pickup only · Cash at the counter · Burgers · Broast · Loaded fries · Cold shakes · '
 
 export default function Home() {
   // SSR renders the bundled sample board instantly; live API data replaces it
@@ -25,7 +26,6 @@ export default function Home() {
   const [menu, setMenu] = useState<MenuCategory[]>(FALLBACK_MENU)
   const [state, setState] = useState<State | null>(null)
   const cart = useCart()
-  const menuRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     api
@@ -66,18 +66,6 @@ export default function Home() {
             { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } },
           )
         })
-        gsap.utils.toArray<HTMLElement>('.burger-orb').forEach((el, i) => {
-          gsap.fromTo(
-            el,
-            { rotate: i === 0 ? -7 : 9, yPercent: i === 0 ? -5 : 10 },
-            {
-              rotate: i === 0 ? 9 : -9,
-              yPercent: i === 0 ? 7 : -7,
-              ease: 'none',
-              scrollTrigger: { trigger: el.parentElement!, start: 'top bottom', end: 'bottom top', scrub: 0.7 },
-            },
-          )
-        })
       })
     })()
     return () => ctx?.revert()
@@ -94,7 +82,7 @@ export default function Home() {
       {closed && <NightSky />}
 
       {/* ── nav ─────────────────────────────────────────────── */}
-      <header className="relative z-40 mx-auto flex max-w-[1400px] items-center justify-between px-5 py-6 md:px-10">
+      <header className="absolute inset-x-0 top-0 z-40 mx-auto flex max-w-[1400px] items-center justify-between px-5 py-6 md:px-10">
         <a href="/" className="display text-2xl md:text-3xl">
           {RESTAURANT_NAME}
         </a>
@@ -103,72 +91,16 @@ export default function Home() {
             <span className="status-dot" data-live={orderingEnabled} aria-hidden="true" />
             {closed ? 'Resting' : paused ? 'Paused' : 'Open for orders'}
           </span>
-          <button type="button" className="btn btn-ghost" onClick={openCart}>
+          <button type="button" className="btn btn-ghost btn-small" onClick={openCart}>
             Order · {cart.count}
           </button>
         </div>
       </header>
 
-      {/* ── hero ────────────────────────────────────────────── */}
-      <section className="relative mx-auto grid max-w-[1400px] grid-cols-1 items-end gap-8 px-5 pb-16 pt-10 md:grid-cols-12 md:px-10 md:pb-20 md:pt-16">
-        <div className="md:col-span-7">
-          <p className="kicker">Wah Cantt · Pickup only</p>
-          <h1 className="display hero-title mt-4">
-            Fresh off
-            <br />
-            the
-            <br />
-            <span style={{ color: 'var(--c-coral)' }}>fryer.</span>
-          </h1>
-          <p className="mt-8 max-w-md text-lg leading-relaxed" style={{ color: 'var(--c-ink-soft)' }}>
-            Big burgers, crispy broast and loaded fries, made to order. Order ahead, collect at
-            the counter, pay in cash when you pick up.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            {closed ? (
-              <div className="rested-panel">
-                <p className="kicker">Closed for now</p>
-                <p className="display mt-3 text-4xl">We&apos;re rested.</p>
-                <p className="mt-3 text-base leading-relaxed">
-                  The kitchen is closed. Browse the menu; ordering opens when we&apos;re back at
-                  the fryer.
-                </p>
-              </div>
-            ) : (
-              <>
-                <a
-                  href="#menu"
-                  className="btn btn-primary"
-                >
-                  See the menu
-                </a>
-                {paused && (
-                  <p className="text-sm" style={{ color: 'var(--c-coral)' }}>
-                    The kitchen is catching up. Ordering is paused for a few minutes.
-                  </p>
-                )}
-              </>
-            )}
-          </div>
-        </div>
-        <div className="relative flex justify-center md:col-span-5">
-          <div className="burger-orb-wrap">
-            <div className="burger-orb">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/burger-disc.jpg"
-                alt="Salty's burger, made to order"
-                width={900}
-                height={900}
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <span className="burger-tag">Made to order</span>
-          </div>
-        </div>
-      </section>
+      {/* ── the scroll story: chef builds the burger, it becomes the meal ── */}
+      <ChefStage closed={closed} paused={paused} orderingEnabled={orderingEnabled} />
 
-      {/* ── ticker ──────────────────────────────────────────── */}
+      {/* ── marquee ─────────────────────────────────────────── */}
       <div className="ticker" aria-hidden="true">
         <div className="ticker-track">
           <span>{TICKER_TEXT}</span>
@@ -176,102 +108,59 @@ export default function Home() {
         </div>
       </div>
 
-      {/* ── story band ──────────────────────────────────────── */}
-      <section className="story-band">
-        <div className="story-band-inner">
-          <div className="story-copy reveal">
-            <p className="kicker">Made to order</p>
-            <h2 className="display story-title">
-              Made when <span className="story-accent">you order</span>.
-            </h2>
-            <p className="story-text">
-              We prep the patties and marinate the chicken every morning, then cook the moment
-              your order lands. Collect at the counter, pay in cash. That&apos;s the whole deal.
+      {/* ── the board (the one inversion) ───────────────────── */}
+      <div id="menu" className="board">
+        <div className="mx-auto max-w-[1400px] px-5 pb-24 pt-20 md:px-10">
+          <div className="reveal flex flex-wrap items-baseline justify-between gap-4">
+            <h2 className="display section-title">The board</h2>
+            <p className="board-note max-w-xs text-sm">
+              Prices are per item. Tell us about allergies in the notes and we&apos;ll call if we
+              need to.
             </p>
-            <dl className="story-facts">
-              <div>
-                <dt>Format</dt>
-                <dd>Pickup only</dd>
-              </div>
-              <div>
-                <dt>Payment</dt>
-                <dd>Cash at the counter</dd>
-              </div>
-              <div>
-                <dt>Tracking</dt>
-                <dd>One live order page</dd>
-              </div>
-            </dl>
           </div>
-          <div className="flex justify-center">
-            <div className="burger-orb burger-orb-sm">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/burger-disc.jpg"
-                alt="Salty's burger"
-                width={900}
-                height={900}
-                loading="lazy"
-                className="h-full w-full object-cover"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* ── menu ───────────────────────────────────────────── */}
-      <div id="menu" ref={menuRef} className="mx-auto max-w-[1400px] px-5 pb-24 md:px-10">
-        <div className="reveal flex flex-wrap items-baseline justify-between gap-4 pt-20">
-          <h2 className="display section-title">The board</h2>
-          <p className="max-w-xs text-sm" style={{ color: 'var(--c-ink-soft)' }}>
-            Prices are per item. Tell us about allergies in the notes and we&apos;ll call if we
-            need to.
-          </p>
+          {menu.map((cat, ci) => (
+            <section key={cat.id} className="mt-20">
+              <div className="reveal flex items-baseline gap-5">
+                <span className="cat-index">{String(ci + 1).padStart(2, '0')}</span>
+                <h3 className="display text-4xl md:text-6xl">{cat.name}</h3>
+                <div
+                  className="h-px flex-1"
+                  style={{ background: 'rgba(243, 234, 216, 0.25)' }}
+                />
+              </div>
+              <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {cat.items.map((item) => (
+                  <div key={item.id} className="reveal h-full">
+                    <MenuCard item={item} onAdd={onAdd} disabled={!orderingEnabled} />
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
         </div>
-
-        {menu.map((cat, ci) => (
-          <section key={cat.id} className="mt-20">
-            <div className="reveal flex items-baseline gap-5">
-              <span className="cat-index">{String(ci + 1).padStart(2, '0')}</span>
-              <h3 className="display text-4xl md:text-6xl">{cat.name}</h3>
-              <div className="h-px flex-1" style={{ background: 'var(--c-line)' }} />
-            </div>
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {cat.items.map((item) => (
-                <div key={item.id} className="reveal h-full">
-                  <MenuCard item={item} onAdd={onAdd} disabled={!orderingEnabled} />
-                </div>
-              ))}
-            </div>
-          </section>
-        ))}
       </div>
 
       {/* ── footer ─────────────────────────────────────────── */}
-      <footer className="mx-auto max-w-[1400px] px-5 pb-28 md:px-10">
-        <div className="rule" />
-        <div className="grid gap-8 py-12 md:grid-cols-3">
+      <footer className="mx-auto max-w-[1400px] px-5 pb-16 pt-14 md:px-10">
+        <div className="grid gap-8 md:grid-cols-3">
           <div>
             <p className="display text-3xl">{RESTAURANT_NAME}</p>
-            <p className="mt-2 text-sm" style={{ color: 'var(--c-ink-soft)' }}>
-              Main Road, Wah Cantt.
+            <p className="foot-note mt-2">
+              Johar Town Block B, Lahore.
               <br />
               Burgers, broast &amp; fries. Pickup only, cash at the counter.
             </p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em]" style={{ color: 'var(--c-ink-soft)' }}>
-              Hours
-            </p>
-            <p className="mt-2 text-sm">
+            <p className="kicker">Hours</p>
+            <p className="foot-note mt-2">
               We open when we&apos;re open. The board at the top of this page is always right.
             </p>
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em]" style={{ color: 'var(--c-ink-soft)' }}>
-              Allergies & questions
-            </p>
-            <p className="mt-2 text-sm">
+            <p className="kicker">Allergies &amp; questions</p>
+            <p className="foot-note mt-2">
               Call the counter:{' '}
               <a href="tel:+923001234567" className="link-underline">
                 0300 1234567
@@ -279,7 +168,8 @@ export default function Home() {
             </p>
           </div>
         </div>
-        <p className="text-xs" style={{ color: 'var(--c-ink-soft)' }}>
+        <div className="rule mt-10" />
+        <p className="foot-note mt-6">
           © {new Date().getFullYear()} {RESTAURANT_NAME}. Prices in Pakistani Rupees (Rs).
         </p>
       </footer>

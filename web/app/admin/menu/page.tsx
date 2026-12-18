@@ -270,7 +270,11 @@ export default function AdminMenu() {
                   <li key={item.id} className="flex flex-wrap items-center gap-3 admin-panel p-3">
                     {item.imagePath ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={`/api/uploads/${item.imagePath}`} alt="" className="h-12 w-12 rounded-lg object-cover" />
+                      <img
+                        src={item.imagePath.startsWith('/') ? item.imagePath : `/api/uploads/${item.imagePath}`}
+                        alt=""
+                        className="h-12 w-12 rounded-lg object-cover"
+                      />
                     ) : (
                       <div className="h-12 w-12 rounded-lg admin-bg-soft" />
                     )}

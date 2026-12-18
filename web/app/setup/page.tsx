@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { api, ApiError } from '@/lib/api'
+import PasswordField from '@/components/PasswordField'
 
 type Phase = 'loading' | 'needs' | 'finished'
 
@@ -74,30 +75,22 @@ export default function SetupPage() {
             Choose the admin password (at least 12 characters). The username is{' '}
             <strong>admin</strong>.
           </p>
-          <label className="flex flex-col gap-1 text-sm">
-            Password
-            <input
-              type="password"
-              minLength={12}
-              required
-              autoComplete="new-password"
-              className="rounded-lg border border-black/20 px-3 py-2 text-base"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </label>
-          <label className="flex flex-col gap-1 text-sm">
-            Repeat password
-            <input
-              type="password"
-              minLength={12}
-              required
-              autoComplete="new-password"
-              className="rounded-lg border border-black/20 px-3 py-2 text-base"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-            />
-          </label>
+          <PasswordField
+            label="Password"
+            value={password}
+            onChange={setPassword}
+            autoComplete="new-password"
+            minLength={12}
+            className="input"
+          />
+          <PasswordField
+            label="Repeat password"
+            value={confirm}
+            onChange={setConfirm}
+            autoComplete="new-password"
+            minLength={12}
+            className="input"
+          />
           {error && <p className="text-sm font-semibold text-[#c73e1d]">{error}</p>}
           <button className="btn btn-primary self-start" type="submit" disabled={busy}>
             {busy ? 'Setting up…' : 'Create admin account'}
