@@ -20,7 +20,8 @@ async function needsSetup() {
 
 export const GET = route({ key: 'setup' }, async () => ({ needsSetup: await needsSetup() }))
 
-export const POST = route({ key: 'setup', rl: [10, 3_600_000] }, async ({ req }) => {
+// First-run only, so the limit only buys time before the admin exists.
+export const POST = route({ key: 'setup', rl: [30, 3_600_000] }, async ({ req }) => {
   if (!(await needsSetup())) return json({ error: { code: 'NOT_FOUND', message: 'Not found.' } }, 404)
   const { password } = await body(req, setupSchema)
   const totpSecret = newTotpSecret()

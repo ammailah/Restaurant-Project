@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { api, ApiError } from '@/lib/api'
 
 type Phase = 'loading' | 'needs' | 'finished'
 
@@ -17,9 +18,9 @@ export default function SetupPage() {
   const [done, setDone] = useState<{ username: string; totpUri: string } | null>(null)
 
   useEffect(() => {
-    fetch('/api/setup', { credentials: 'same-origin' })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error('gone'))))
-      .then((d: { needsSetup: boolean }) => setPhase(d.needsSetup ? 'needs' : 'finished'))
+    api
+      .get<{ needsSetup: boolean }>('/setup')
+      .then((d) => setPhase(d.needsSetup ? 'needs' : 'finished'))
       .catch(() => {
         // No response usually means the database is not connected yet.
         setUnavailable(true)
@@ -35,23 +36,17 @@ export default function SetupPage() {
     }
     setBusy(true)
     setError('')
-    const res = await fetch('/api/setup', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
-    })
-    const data = (await res.json().catch(() => ({}))) as {
-      error?: { message?: string }
-      username?: string
-      totpUri?: string
-    }
-    if (!res.ok || !data.totpUri) {
-      setError(data.error?.message ?? 'Something went wrong.')
+    try {
+      const data = await api.post<{ username: string; totpUri: string }>('/setup', { password })
+      setDone({ username: data.username, totpUri: data.totpUri })
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 404) {
+        setError('This site is already set up. Refresh the page.')
+      } else {
+        setError(err instanceof Error ? err.message : 'Something went wrong.')
+      }
       setBusy(false)
-      return
     }
-    setDone({ username: data.username!, totpUri: data.totpUri })
   }
 
   return (
