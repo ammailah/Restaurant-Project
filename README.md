@@ -23,7 +23,7 @@ See [SECURITY.md](SECURITY.md) for the threat model and deploy-time requirements
 | Frontend  | Next.js 16 (App Router), React 19, TypeScript, Tailwind + custom CSS, GSAP + ScrollTrigger |
 | Backend   | Next.js route handlers (`web/app/api/**`), PostgreSQL via Drizzle ORM (parameterized queries only) |
 | Live      | 10-second polling (the spec's fallback channel. serverless holds no SSE streams) |
-| Auth      | argon2id passwords, mandatory TOTP 2FA, httpOnly/Secure/SameSite=Strict session cookies |
+| Auth      | argon2id passwords, httpOnly/Secure/SameSite=Strict session cookies |
 | Hosting   | Vercel (serverless functions + Cron) with Neon Postgres |
 
 ## Repository layout
@@ -57,12 +57,12 @@ npm run dev         # site + API on :3000 (same origin)
 ```
 
 Open http://localhost:3000. first visit **creates nothing**: go to
-http://localhost:3000/setup to create the admin account (choose a password, scan the
-2FA secret once). That page also seeds the sample menu and starter promos. It returns
+http://localhost:3000/setup to create the admin account (choose a password). That
+page also seeds the sample menu and starter promos. It returns
 404 forever once an admin exists.
 
-`npm run migrate` / `npm run seed` remain available for CLI seeding (they print the TOTP
-enrollment URL). The running app also migrates a fresh database by itself on the first
+`npm run migrate` / `npm run seed` remain available for CLI seeding. The running app
+also migrates a fresh database by itself on the first
 request. there is nothing to run against a newly created Neon database.
 
 ### Testing the email flow locally
@@ -81,7 +81,7 @@ with `SMTP_HOST=127.0.0.1` and `SMTP_PORT=2525` in `.env`.
 With a fresh local database and the site running:
 
 ```bash
-npm run smoke       # setup → login+TOTP → OTP email → order lifecycle → admin board
+npm run smoke       # setup → login → OTP email → order lifecycle → admin board
 ```
 
 ## Deploying to Vercel
@@ -124,8 +124,8 @@ npm run smoke       # setup → login+TOTP → OTP email → order lifecycle →
       shipped keys are Cloudflare's *test* keys
 - [ ] `TURNSTILE_ENABLED=false` is refused when `NODE_ENV=production`. don't try it
 - [ ] SMTP credentials tested (send yourself a code from the checkout)
-- [ ] `/setup` completed on the production domain; TOTP enrolled and verified with a
-      second device/backup; the printed secret stored somewhere safe
+- [ ] `/setup` completed on the production domain; the admin password stored in a
+      password manager
 - [ ] `CONTACT_RETENTION_DAYS` set to your privacy policy (default 90)
 - [ ] `ADMIN_IP_ALLOWLIST` set if admin access should be office/VPN-only (or put
       Cloudflare Access in front of `/admin`)

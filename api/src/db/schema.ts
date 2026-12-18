@@ -35,7 +35,6 @@ export const admin = pgTable('admin', {
   id: uuid('id').primaryKey().defaultRandom(),
   username: varchar('username', { length: 64 }).notNull().unique(),
   passwordHash: text('password_hash').notNull(), // argon2id
-  totpSecret: text('totp_secret').notNull(), // base32, 2FA mandatory
   failedLoginCount: smallint('failed_login_count').notNull().default(0),
   lockedUntil: ts('locked_until'),
   createdAt: ts('created_at').notNull().defaultNow(),

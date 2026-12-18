@@ -8,6 +8,13 @@
       "when": 1797516488323,
       "tag": "0000_green_meggan",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797619722570,
+      "tag": "0001_smart_bishop",
+      "breakpoints": true
     }
   ]
 }

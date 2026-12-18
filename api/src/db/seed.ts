@@ -4,7 +4,6 @@ import { db, pool } from './client'
 import { ensureSchema } from './migrations'
 import { admin } from './schema'
 import { env } from '../env'
-import { newTotpSecret } from '../lib/totp'
 import { seedMenuAndPromos, seedSettings } from './seed-core'
 
 async function seedAdmin() {
@@ -17,17 +16,11 @@ async function seedAdmin() {
     console.error('ADMIN_PASSWORD must be at least 12 characters.')
     process.exit(1)
   }
-  const totpSecret = newTotpSecret()
   await db.insert(admin).values({
     username: env.ADMIN_USERNAME,
     passwordHash: await hash(env.ADMIN_PASSWORD),
-    totpSecret,
   })
-  console.log('\n── Admin created ──────────────────────────────────────────────')
-  console.log(`Username: ${env.ADMIN_USERNAME}`)
-  console.log('Enroll 2FA in your authenticator app (scan once, then keep it safe):')
-  console.log(`otpauth://totp/Saltys:${env.ADMIN_USERNAME}?secret=${totpSecret}&issuer=Saltys`)
-  console.log('──────────────────────────────────────────────────────────────\n')
+  console.log(`Admin "${env.ADMIN_USERNAME}" created.`)
 }
 
 async function main() {

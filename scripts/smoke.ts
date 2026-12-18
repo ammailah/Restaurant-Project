@@ -45,33 +45,9 @@ async function call(j, method, path, body, extraHeaders = {}, noCsrf = false) {
   return { status: res.status, data }
 }
 
-// TOTP (RFC 6238, SHA-1, 30s, 6 digits) for the login step.
 const crypto = require('crypto')
-function totp(secret) {
-  const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
-  const clean = secret.toUpperCase().replace(/[^A-Z2-7]/g, '')
-  let bits = 0
-  let value = 0
-  const out = []
-  for (const ch of clean) {
-    value = (value << 5) | B32.indexOf(ch)
-    bits += 5
-    if (bits >= 8) {
-      out.push((value >>> (bits - 8)) & 0xff)
-      bits -= 8
-    }
-  }
-  const counter = Math.floor(Date.now() / 1000 / 30)
-  const msg = Buffer.alloc(8)
-  msg.writeBigUInt64BE(BigInt(counter))
-  const digest = crypto.createHmac('sha1', Buffer.from(out)).update(msg).digest()
-  const off = digest[digest.length - 1] & 0x0f
-  const code =
-    (((digest[off] & 0x7f) << 24) | (digest[off + 1] << 16) | (digest[off + 2] << 8) | digest[off + 3]) %
-    1_000_000
-  return code.toString().padStart(6, '0')
-}
 
+// TOTP removed from the sign-in flow (owner's request); password alone opens a session.
 let passed = 0
 function ok(name, cond, detail = '') {
   if (cond) {
@@ -91,8 +67,7 @@ async function main() {
   let r = await call(web, 'GET', '/api/setup')
   ok('GET /api/setup → needsSetup true', r.data.needsSetup === true, JSON.stringify(r.data))
   r = await call(web, 'POST', '/api/setup', { password: 'smoke-password-12345' })
-  ok('POST /api/setup → account + totpUri', r.status === 200 && !!r.data.totpUri, JSON.stringify(r.data))
-  const secret = new URL(r.data.totpUri).searchParams.get('secret')!
+  ok('POST /api/setup → account created', r.status === 200 && !!r.data.username, JSON.stringify(r.data))
   const username = r.data.username
   r = await call(web, 'GET', '/api/setup')
   ok('setup now closed', r.data.needsSetup === false)
@@ -107,7 +82,7 @@ async function main() {
   r = await call(web, 'POST', '/api/admin/settings', { isOpen: true, isPaused: false }, {}, true)
   ok('POST without CSRF token rejected', r.status === 403, `got ${r.status}`)
 
-  console.log('admin login (password + TOTP)')
+  console.log('admin login')
   r = await call(web, 'GET', '/api/csrf')
   const csrf = r.data.token
   ok('GET /api/csrf → token', typeof csrf === 'string' && csrf.length > 10)
@@ -115,9 +90,7 @@ async function main() {
   r = await call(web, 'POST', '/api/auth/login', { username, password: 'wrong-password-x' }, ch)
   ok('wrong password → generic 401', r.status === 401 && r.data.error.code === 'BAD_CREDENTIALS')
   r = await call(web, 'POST', '/api/auth/login', { username, password: 'smoke-password-12345' }, ch)
-  ok('password step → ticket', r.status === 200 && !!r.data.ticket, JSON.stringify(r.data))
-  r = await call(web, 'POST', '/api/auth/login/totp', { ticket: r.data.ticket, code: totp(secret) }, ch)
-  ok('TOTP step → session cookie', r.status === 200 && !!web.get('sid'), JSON.stringify(r.data))
+  ok('login → session cookie', r.status === 200 && !!web.get('sid'), JSON.stringify(r.data))
   r = await call(web, 'GET', '/api/auth/me')
   ok('GET /api/auth/me', r.data.username === username)
   r = await call(web, 'GET', '/api/admin/orders')

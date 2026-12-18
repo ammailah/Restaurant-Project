@@ -21,8 +21,8 @@ It is internet-facing, so the main threats are:
 
 **Auth & admin**
 - argon2id password hashing (`@node-rs/argon2`), minimum 12 characters at seed.
-- Mandatory TOTP 2FA (RFC 6238, ±1 step drift). login is a two-step password → code flow;
-  the password step only issues a 5-minute signed ticket.
+- Password-only admin sign-in (the owner removed TOTP 2FA on 2026-12-18; the
+  argon2id hash, failed-attempt lockout and session protections remain).
 - Sessions: random 256-bit token, only its SHA-256 is stored; `httpOnly`, `Secure`,
   `SameSite=Strict` cookie; 8-hour expiry; new session per login (rotation); deleted
   server-side on logout (revocation).
@@ -93,7 +93,7 @@ It is internet-facing, so the main threats are:
    stale rate-limit row cleanup).
 7. **SMTP**. use a reputable provider with SPF/DKIM so the verification code actually
    arrives; the system sends no other email, so a domain with clean reputation matters.
-8. **Clock sync (NTP)**. TOTP windows and the 30-second order timer assume sane clocks.
+8. **Clock sync (NTP)**. The 30-second order timer assumes sane clocks.
 9. **`npm audit`**. run before each release. `npm run audit:deps` (production
    dependencies) reports **0 vulnerabilities**. There are 4 moderate *dev-only*
    advisories inside drizzle-kit's deprecated esbuild wrapper (migration generator

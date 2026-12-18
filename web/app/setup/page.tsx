@@ -15,7 +15,7 @@ export default function SetupPage() {
   const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [done, setDone] = useState<{ username: string; totpUri: string } | null>(null)
+  const [done, setDone] = useState<{ username: string } | null>(null)
 
   useEffect(() => {
     api
@@ -37,8 +37,8 @@ export default function SetupPage() {
     setBusy(true)
     setError('')
     try {
-      const data = await api.post<{ username: string; totpUri: string }>('/setup', { password })
-      setDone({ username: data.username, totpUri: data.totpUri })
+      const data = await api.post<{ username: string }>('/setup', { password })
+      setDone({ username: data.username })
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) {
         setError('This site is already set up. Refresh the page.')
@@ -71,8 +71,8 @@ export default function SetupPage() {
       {phase === 'needs' && !done && (
         <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
           <p>
-            Choose the admin password (at least 12 characters). You will get a 2FA secret to scan
-            next.
+            Choose the admin password (at least 12 characters). The username is{' '}
+            <strong>admin</strong>.
           </p>
           <label className="flex flex-col gap-1 text-sm">
             Password
@@ -108,10 +108,9 @@ export default function SetupPage() {
       {done && (
         <div className="mt-6 space-y-4">
           <p>
-            Account <strong>{done.username}</strong> is ready. Add this secret to your authenticator
-            app <strong>now</strong>. It is shown only once:
+            Account <strong>{done.username}</strong> is ready. Sign in at the kitchen with your
+            username and password.
           </p>
-          <p className="break-all rounded-lg bg-black/5 p-3 font-mono text-sm">{done.totpUri}</p>
           <a className="btn btn-primary inline-block" href="/admin">
             Go to the admin login
           </a>

@@ -1,14 +1,14 @@
 import { eq } from 'drizzle-orm'
 import { loginSchema } from '@saltline/shared'
 import { db } from '@saltline/api/db/client'
-import { admin } from '@saltline/api/db/schema'
+import { admin, sessions } from '@saltline/api/db/schema'
 import { logAudit } from '@saltline/api/lib/audit'
 import { body, ApiError } from '@saltline/api/lib/errors'
 import { burnDummyVerify, verifyPassword } from '@saltline/api/lib/passwords'
-import { sign } from '@saltline/api/lib/tokens'
-import { route } from '@saltline/api/http'
+import { randomToken, sha256hex } from '@saltline/api/lib/tokens'
+import { route, setCookie } from '@saltline/api/http'
 
-const TICKET_MS = 5 * 60_000
+const SESSION_MS = 8 * 3600_000 // short: one shift
 const LOCK_MS = 15 * 60_000
 const MAX_FAILURES = 5
 
@@ -40,7 +40,14 @@ export const POST = route({ key: 'login', rl: [10, 900_000] }, async ({ req, ip 
 
   await db.update(admin).set({ failedLoginCount: 0, lockedUntil: null }).where(eq(admin.id, row.id))
 
-  // Short-lived ticket proving the password step; TOTP turns it into a session.
-  const exp = Date.now() + TICKET_MS
-  return { ticket: sign(`${row.id}.${exp}`) }
+  const token = randomToken(32)
+  await db.insert(sessions).values({
+    tokenHash: sha256hex(token),
+    adminId: row.id,
+    ip,
+    expiresAt: new Date(Date.now() + SESSION_MS),
+  })
+  await setCookie('sid', token, { maxAgeMs: SESSION_MS })
+  await logAudit(db, { adminId: row.id, action: 'admin.login', ip })
+  return { username: row.username }
 })

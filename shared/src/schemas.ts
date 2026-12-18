@@ -69,11 +69,6 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(256),
 })
 
-export const totpSchema = z.object({
-  ticket: z.string().min(20).max(512),
-  code: z.string().regex(/^\d{6}$/),
-})
-
 export const statusChangeSchema = z.object({
   status: z.enum(ORDER_STATUSES),
 })
@@ -183,7 +178,6 @@ export type OrderCreate = z.infer<typeof orderCreateSchema>
 export type OrderEdit = z.infer<typeof orderEditSchema>
 export type PromoQuote = z.infer<typeof promoQuoteSchema>
 export type Login = z.infer<typeof loginSchema>
-export type Totp = z.infer<typeof totpSchema>
 export type StatusChange = z.infer<typeof statusChangeSchema>
 export type PrepTime = z.infer<typeof prepTimeSchema>
 export type AdminCancel = z.infer<typeof adminCancelSchema>
