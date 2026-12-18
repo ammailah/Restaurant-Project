@@ -34,7 +34,6 @@ const fields = {
   MAIL_FROM: z.string().default(''),
   ADMIN_USERNAME: z.string().min(1).default('admin'),
   ADMIN_PASSWORD: z.string().default('change-this-password-123'),
-  RECOVERY_KEY: z.string().default(''), // TEMP: first-run password recovery, remove with the route
 }
 
 // Permissive at import: `next build` evaluates route modules without runtime
