@@ -216,7 +216,9 @@ body::after {
   max-width: 1050px;
   height: auto;
   max-height: 82svh;
-  overflow: visible;
+  overflow: hidden;
+  border-radius: 28px;
+  box-shadow: 0 32px 90px rgba(20, 39, 58, 0.18), 0 4px 16px rgba(20, 39, 58, 0.08);
 }
 .story-meal {
   position: absolute;
