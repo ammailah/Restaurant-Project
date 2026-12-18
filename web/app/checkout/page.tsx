@@ -32,7 +32,7 @@ export default function CheckoutPage() {
   const widgetBoxRef = useRef<HTMLDivElement>(null)
   const widgetIdRef = useRef<string | null>(null)
 
-  // Cloudflare Turnstile — loaded once, token consumed at order creation.
+  // Cloudflare Turnstile: loaded once, token consumed at order creation.
   useEffect(() => {
     const script = document.createElement('script')
     script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
@@ -206,7 +206,7 @@ export default function CheckoutPage() {
               />
             </label>
 
-            {/* honeypot — hidden from humans */}
+            {/* honeypot: hidden from humans */}
             <input
               type="text"
               name="website"

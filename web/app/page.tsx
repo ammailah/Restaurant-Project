@@ -66,11 +66,16 @@ export default function Home() {
             { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } },
           )
         })
-        gsap.utils.toArray<HTMLElement>('.parallax-img').forEach((el) => {
+        gsap.utils.toArray<HTMLElement>('.burger-orb').forEach((el, i) => {
           gsap.fromTo(
             el,
-            { yPercent: -8 },
-            { yPercent: 8, ease: 'none', scrollTrigger: { trigger: el.parentElement!, start: 'top bottom', end: 'bottom top', scrub: 0.6 } },
+            { rotate: i === 0 ? -7 : 9, yPercent: i === 0 ? -5 : 10 },
+            {
+              rotate: i === 0 ? 9 : -9,
+              yPercent: i === 0 ? 7 : -7,
+              ease: 'none',
+              scrollTrigger: { trigger: el.parentElement!, start: 'top bottom', end: 'bottom top', scrub: 0.7 },
+            },
           )
         })
       })
@@ -121,11 +126,12 @@ export default function Home() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             {closed ? (
-              <div className="card p-5" style={{ maxWidth: 420 }}>
-                <p className="display text-2xl">We&apos;re resting.</p>
-                <p className="mt-2 text-sm" style={{ color: 'var(--c-ink-soft)' }}>
-                  The kitchen is closed for now. You can browse the menu — ordering opens when
-                  we&apos;re back at the fryer.
+              <div className="rested-panel">
+                <p className="kicker">Closed for now</p>
+                <p className="display mt-3 text-4xl">We&apos;re rested.</p>
+                <p className="mt-3 text-base leading-relaxed">
+                  The kitchen is closed. Browse the menu; ordering opens when we&apos;re back at
+                  the fryer.
                 </p>
               </div>
             ) : (
@@ -138,30 +144,27 @@ export default function Home() {
                 </a>
                 {paused && (
                   <p className="text-sm" style={{ color: 'var(--c-coral)' }}>
-                    The kitchen is catching up — ordering is paused for a few minutes.
+                    The kitchen is catching up. Ordering is paused for a few minutes.
                   </p>
                 )}
               </>
             )}
           </div>
         </div>
-        <div className="relative md:col-span-5">
-          <div className="overflow-hidden rounded-[22px] md:translate-y-6" style={{ aspectRatio: '4 / 5' }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/hero.jpg"
-              alt="Salty's smash burger with fries and a thick shake"
-              width={800}
-              height={1000}
-              className="hero-img parallax-img h-full w-full object-cover"
-            />
+        <div className="relative flex justify-center md:col-span-5">
+          <div className="burger-orb-wrap">
+            <div className="burger-orb">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/burger-disc.jpg"
+                alt="Salty's burger, made to order"
+                width={900}
+                height={900}
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <span className="burger-tag">Made to order</span>
           </div>
-          <p
-            className="mt-3 text-right text-xs uppercase tracking-[0.22em]"
-            style={{ color: 'var(--c-ink-soft)' }}
-          >
-            Salty&apos;s Smash Burger · made to order
-          </p>
         </div>
       </section>
 
@@ -200,16 +203,18 @@ export default function Home() {
               </div>
             </dl>
           </div>
-          <div className="story-img-wrap">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/kitchen.jpg"
-              alt="Fries coming out of the fryer at Salty's"
-              width={1200}
-              height={800}
-              loading="lazy"
-              className="story-img parallax-img"
-            />
+          <div className="flex justify-center">
+            <div className="burger-orb burger-orb-sm">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/burger-disc.jpg"
+                alt="Salty's burger"
+                width={900}
+                height={900}
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -219,24 +224,21 @@ export default function Home() {
         <div className="reveal flex flex-wrap items-baseline justify-between gap-4 pt-20">
           <h2 className="display section-title">The board</h2>
           <p className="max-w-xs text-sm" style={{ color: 'var(--c-ink-soft)' }}>
-            Prices are per item. Tell us about allergies in the notes — we&apos;ll call if we
+            Prices are per item. Tell us about allergies in the notes and we&apos;ll call if we
             need to.
           </p>
         </div>
 
         {menu.map((cat, ci) => (
           <section key={cat.id} className="mt-20">
-            <div className={`reveal flex items-baseline gap-5 ${ci % 2 === 1 ? 'md:justify-end' : ''}`}>
+            <div className="reveal flex items-baseline gap-5">
               <span className="cat-index">{String(ci + 1).padStart(2, '0')}</span>
               <h3 className="display text-4xl md:text-6xl">{cat.name}</h3>
               <div className="h-px flex-1" style={{ background: 'var(--c-line)' }} />
             </div>
             <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {cat.items.map((item, ii) => (
-                <div
-                  key={item.id}
-                  className={`reveal ${ci % 2 === 1 && ii === 0 ? 'lg:translate-y-10' : ''}`}
-                >
+              {cat.items.map((item) => (
+                <div key={item.id} className="reveal h-full">
                   <MenuCard item={item} onAdd={onAdd} disabled={!orderingEnabled} />
                 </div>
               ))}
@@ -254,7 +256,7 @@ export default function Home() {
             <p className="mt-2 text-sm" style={{ color: 'var(--c-ink-soft)' }}>
               Main Road, Wah Cantt.
               <br />
-              Burgers, broast &amp; fries — pickup only, cash at the counter.
+              Burgers, broast &amp; fries. Pickup only, cash at the counter.
             </p>
           </div>
           <div>
@@ -262,7 +264,7 @@ export default function Home() {
               Hours
             </p>
             <p className="mt-2 text-sm">
-              We open when we&apos;re open — the board at the top of this page is always right.
+              We open when we&apos;re open. The board at the top of this page is always right.
             </p>
           </div>
           <div>

@@ -170,7 +170,7 @@ export const orders = pgTable(
     customerNotes: text('customer_notes').notNull().default(''),
     status: orderStatus('status').notNull().default('RECEIVED'),
 
-    // Cancel/edit window — server owns the timer, client countdown is display only.
+    // Cancel/edit window. server owns the timer, client countdown is display only.
     // ACTIVE: running, windowDeadline = end. PAUSED: editing, windowRemainingMs kept.
     // Edit confirmed -> ACTIVE + 30s again. Deadline passed -> LOCKED (lazily, on access).
     windowState: windowState('window_state').notNull().default('ACTIVE'),
@@ -252,7 +252,7 @@ export const auditLog = pgTable(
       onDelete: 'set null',
     }),
     action: varchar('action', { length: 64 }).notNull(),
-    detail: jsonb('detail').notNull().default({}), // ids / transitions only — never secrets or PII
+    detail: jsonb('detail').notNull().default({}), // ids / transitions only. never secrets or PII
     ip: text('ip').notNull(),
     createdAt: ts('created_at').notNull().defaultNow(),
   },
@@ -268,7 +268,7 @@ export const images = pgTable('images', {
   createdAt: ts('created_at').notNull().defaultNow(),
 })
 
-// DB-backed rate limiting — counts survive across serverless instances.
+// DB-backed rate limiting. counts survive across serverless instances.
 export const rateLimits = pgTable(
   'rate_limits',
   {

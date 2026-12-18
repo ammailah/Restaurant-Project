@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react'
 type Handler = (event: string, data: unknown) => void
 
 /**
- * Live updates via polling (default 10s — the spec's fallback channel, now the
+ * Live updates via polling (default 10s. the spec's fallback channel, now the
  * only one: Vercel functions hold no SSE streams). `path` gates the effect and
  * keeps older call sites working; `pollPath` is what gets fetched.
  */

@@ -111,7 +111,7 @@ export default function AdminHistory() {
                 <td className="p-3 whitespace-nowrap">{dayTime(o.createdAt)}</td>
                 <td className="p-3">{o.customerName ?? <span className="muted">purged</span>}</td>
                 <td className="p-3 link-sea">
-                  {o.customerPhone ?? '—'}
+                  {o.customerPhone ?? '-'}
                   {o.customerEmail ? <span className="block text-xs muted">{o.customerEmail}</span> : null}
                 </td>
                 <td className="p-3">
@@ -121,7 +121,7 @@ export default function AdminHistory() {
                   {money(o.totalCents)}
                   {o.promoCodeText && <span className="ml-1 text-xs text-green-t">({o.promoCodeText})</span>}
                 </td>
-                <td className="max-w-[260px] p-3 text-sm muted">{o.cancelReason ?? '—'}</td>
+                <td className="max-w-[260px] p-3 text-sm muted">{o.cancelReason ?? '-'}</td>
               </tr>
             ))}
             {orders.length === 0 && (

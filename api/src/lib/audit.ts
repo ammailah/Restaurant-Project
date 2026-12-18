@@ -3,7 +3,7 @@ import { auditLog } from '../db/schema'
 
 /**
  * Audit trail for admin actions + auth events. detail must only carry ids and
- * transitions — never passwords, codes, or full emails (see SECURITY.md).
+ * transitions. never passwords, codes, or full emails (see SECURITY.md).
  */
 export async function logAudit(
   db: Db,

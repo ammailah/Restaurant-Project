@@ -6,9 +6,9 @@ import { CartProvider } from '@/lib/cart'
 import PromoPopup from '@/components/PromoPopup'
 
 export const metadata: Metadata = {
-  title: "Salty's — Burgers, Broast & Fries",
+  title: "Salty's · Burgers, Broast & Fries",
   description:
-    "Order ahead for pickup from Salty's. Big burgers, crispy broast, loaded fries and cold shakes — pay in cash at the counter.",
+    "Order ahead for pickup from Salty's. Big burgers, crispy broast, loaded fries and cold shakes. Pay in cash at the counter.",
 }
 
 export const viewport: Viewport = {

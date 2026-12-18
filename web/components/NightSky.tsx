@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 
-// Slow drifting stars over moonlit water — only rendered when we are closed.
+// Slow drifting stars over moonlit water. only rendered when we are closed.
 export default function NightSky() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
@@ -48,15 +48,22 @@ export default function NightSky() {
       const mx = w * 0.76
       const my = h * 0.2
       const glow = ctx.createRadialGradient(mx, my, 0, mx, my, 130 * dpr)
-      glow.addColorStop(0, 'rgba(226, 236, 246, 0.85)')
-      glow.addColorStop(0.25, 'rgba(190, 212, 233, 0.25)')
-      glow.addColorStop(1, 'rgba(190, 212, 233, 0)')
+      glow.addColorStop(0, 'rgba(255, 236, 205, 0.85)')
+      glow.addColorStop(0.25, 'rgba(214, 224, 238, 0.25)')
+      glow.addColorStop(1, 'rgba(214, 224, 238, 0)')
       ctx.fillStyle = glow
       ctx.fillRect(mx - 140 * dpr, my - 140 * dpr, 280 * dpr, 280 * dpr)
-      ctx.fillStyle = 'rgba(232, 240, 248, 0.95)'
+      ctx.fillStyle = 'rgba(255, 244, 224, 0.95)'
       ctx.beginPath()
       ctx.arc(mx, my, 26 * dpr, 0, Math.PI * 2)
       ctx.fill()
+
+      // warm horizon glow, like a town beyond the water
+      const hg = ctx.createRadialGradient(w * 0.5, h * 0.62, 0, w * 0.5, h * 0.62, w * 0.55)
+      hg.addColorStop(0, 'rgba(247, 181, 0, 0.1)')
+      hg.addColorStop(1, 'rgba(247, 181, 0, 0)')
+      ctx.fillStyle = hg
+      ctx.fillRect(0, h * 0.3, w, h * 0.55)
 
       // stars
       for (const s of stars) {

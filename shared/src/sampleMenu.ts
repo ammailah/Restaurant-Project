@@ -1,4 +1,4 @@
-// Sample menu for "Salty's" — prices in paisa (cents). Single source used by
+// Sample menu for "Salty's", prices in paisa (cents). Single source used by
 // the API seed and by the web fallback board, so the two can never drift apart.
 // `image` is a bare filename: the API seeds it from api/seed-images/, the web
 // serves the same file from /menu/<filename>.

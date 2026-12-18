@@ -13,7 +13,7 @@ import { ApiError } from './errors'
 
 const hourAgo = () => new Date(Date.now() - 3600_000)
 
-/** Max 3 codes per hour per email AND per IP — enforced in DB, not just in memory. */
+/** Max 3 codes per hour per email AND per IP. enforced in DB, not just in memory. */
 async function assertSendAllowed(db: Db, email: string, ip: string) {
   const [byEmail] = await db
     .select({ n: count() })

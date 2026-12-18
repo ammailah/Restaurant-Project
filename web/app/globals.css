@@ -12,7 +12,7 @@
   --c-yellow: #f7b500;
   --c-line: rgba(27, 42, 50, 0.14);
   --c-card: #faf6ee;
-  --hero-filter: none;
+  --menu-filter: none;
   --sky-opacity: 0;
   transition: --c-bg 0.9s ease;
 }
@@ -26,8 +26,13 @@ html.night {
   --c-coral: #e97b5b;
   --c-line: rgba(143, 184, 217, 0.18);
   --c-card: #0d2138;
-  --hero-filter: brightness(0.45) saturate(0.7) hue-rotate(200deg);
+  --menu-filter: brightness(0.92) saturate(0.95);
   --sky-opacity: 1;
+}
+
+html.night body {
+  background-image: linear-gradient(180deg, #0b1d35 0%, #071426 32%, #050e1c 100%);
+  background-attachment: fixed;
 }
 
 html {
@@ -43,7 +48,7 @@ body {
   transition: background-color 0.9s ease, color 0.9s ease;
 }
 
-/* Fine paper/sand grain — real texture, no clip art. */
+/* Fine paper/sand grain. real texture, no clip art. */
 body::before {
   content: '';
   position: fixed;
@@ -179,17 +184,12 @@ body::before {
   }
 }
 
-/* Display typography scale — editorial, oversized. */
+/* Display typography scale: editorial, oversized. */
 .hero-title {
   font-size: clamp(3.2rem, 11vw, 9.5rem);
 }
 .section-title {
   font-size: clamp(2.2rem, 6vw, 4.5rem);
-}
-
-.hero-img {
-  filter: var(--hero-filter);
-  transition: filter 1.1s ease;
 }
 
 /* Night sky canvas sits behind everything, fades in on the night switch. */
@@ -222,7 +222,7 @@ body::before {
   }
 }
 
-/* The custom cursor is gone — standard mouse pointer everywhere. */
+/* The custom cursor is gone. standard mouse pointer everywhere. */
 
 
 @media (prefers-reduced-motion: reduce) {
@@ -238,7 +238,7 @@ body::before {
   }
 }
 
-/* ── Admin — same coastal-punchy theme, kept fast and tablet-usable ── */
+/* ── Admin. same coastal-punchy theme, kept fast and tablet-usable ── */
 .admin-btn {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-base font-semibold transition-colors;
   background: var(--c-card);
@@ -376,7 +376,7 @@ body::before {
   color: #0f3a52;
 }
 
-/* Menu cards — clean product-card system: thin border, meta row, big
+/* Menu cards. clean product-card system: thin border, meta row, big
    price, name below, full-width CTA. Product photos on plain backgrounds. */
 .menu-card {
   background: var(--c-card);
@@ -426,7 +426,7 @@ body::before {
   line-height: 1;
 }
 
-/* Marquee ticker strip — editorial rhythm between hero and story. */
+/* Marquee ticker strip. editorial rhythm between hero and story. */
 .ticker {
   border-top: 1px solid var(--c-line);
   border-bottom: 1px solid var(--c-line);
@@ -452,7 +452,7 @@ body::before {
   }
 }
 
-/* Story band — deep-sea editorial interlude replacing the how-it-works strip. */
+/* Story band. deep-sea editorial interlude replacing the how-it-works strip. */
 .story-band {
   background: #10334d;
   color: #f2e9d8;
@@ -504,17 +504,118 @@ body::before {
   font-family: 'Fraunces Variable', Georgia, serif;
   font-size: 1.3rem;
 }
-.story-img-wrap {
-  border-radius: 22px;
-  overflow: hidden;
-  aspect-ratio: 3 / 2;
+
+/* Scroll-driven burger orb replacing the old section photos. */
+.burger-orb-wrap {
+  position: relative;
 }
-.story-img {
+.burger-orb {
+  width: min(78vw, 460px);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  overflow: hidden;
+  box-shadow: 0 34px 90px rgba(27, 42, 50, 0.28);
+  will-change: transform;
+}
+.burger-orb-sm {
+  width: min(64vw, 340px);
+}
+.burger-tag {
+  position: absolute;
+  bottom: 6%;
+  left: -2%;
+  background: var(--c-yellow);
+  color: #16242c;
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.65rem 1.15rem;
+  border-radius: 999px;
+  transform: rotate(-6deg);
+  box-shadow: 0 12px 28px rgba(27, 42, 50, 0.22);
+}
+
+/* Closed-state sign: warm glow against the night. */
+.rested-panel {
+  max-width: 460px;
+  padding: 2rem;
+  border-radius: 24px;
+  border: 1px solid rgba(247, 181, 0, 0.35);
+  background:
+    radial-gradient(120% 140% at 85% -10%, rgba(247, 181, 0, 0.16), transparent 55%),
+    rgba(13, 33, 56, 0.92);
+  color: #e7eef5;
+  box-shadow: 0 24px 70px rgba(3, 10, 20, 0.5);
+}
+.rested-panel .kicker {
+  color: var(--c-yellow);
+}
+
+.clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.price-pill {
+  background: var(--c-yellow);
+  color: #16242c;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* Product detail modal: options and quantity live here. */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(10, 20, 32, 0.55);
+  backdrop-filter: blur(6px);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+.modal-panel {
   position: relative;
   width: 100%;
-  height: 116%;
-  margin-top: -8%;
-  object-fit: cover;
+  max-width: 580px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--c-card);
+  border-radius: 24px;
+  padding: 1.1rem 1.1rem 1.35rem;
+  box-shadow: 0 40px 120px rgba(3, 10, 20, 0.45);
+  animation: modal-in 0.28s ease;
+}
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+.modal-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 2;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  background: var(--c-card);
+  border: 1px solid var(--c-line);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.menu-card-compact {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
 }
 
 /* Category index numeral next to section names. */

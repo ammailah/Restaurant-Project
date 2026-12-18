@@ -233,12 +233,12 @@ export default function OrderClient({ token }: { token: string }) {
         <div className="card mt-6 flex flex-wrap items-center gap-4 p-5">
           {order.windowState === 'PAUSED' || editing ? (
             <p className="text-sm">
-              <strong>Timer paused</strong> while you edit — confirm to restart the 30 second
+              <strong>Timer paused</strong> while you edit. Confirm to restart the 30 second
               window.
             </p>
           ) : (
             <p className="text-sm">
-              You can still change this order —{' '}
+              You can still change this order.{' '}
               <strong className="tabular-nums">{Math.ceil(displayRemaining / 1000)}s</strong> left.
             </p>
           )}
@@ -408,7 +408,7 @@ export default function OrderClient({ token }: { token: string }) {
       )}
 
       <p className="mt-10 text-xs" style={{ color: 'var(--c-ink-soft)' }}>
-        This link is saved in this browser — keep it if you want to come back. One page per
+        This link is saved in this browser. Keep it if you want to come back. One page per
         order, we don&apos;t keep order history.
       </p>
     </main>

@@ -67,7 +67,7 @@ async function checkCsrf(req: Request) {
   }
 }
 
-// ── rate limiting (DB-backed — survives across serverless instances) ─────────
+// ── rate limiting (DB-backed. survives across serverless instances) ─────────
 
 export async function rateLimit(key: string, max: number, windowMs: number) {
   const res = await db.execute(sql`

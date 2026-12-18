@@ -168,7 +168,7 @@ export default function AdminOrders() {
                 <StatusBadge status={o.status} />
                 <p className="text-lg font-extrabold">{o.customerName ?? 'Customer'}</p>
                 <a href={`tel:${o.customerPhone ?? ''}`} className="text-base link-sea underline">
-                  {o.customerPhone ?? '—'}
+                  {o.customerPhone ?? '-'}
                 </a>
                 <p className="ml-auto text-sm muted">at {clockTime(o.createdAt)}</p>
               </div>

@@ -1,5 +1,5 @@
 // Local dev: one root .env serves every workspace. Absent on Vercel, where the
-// same variables come from the project dashboard. Static paths on purpose —
+// same variables come from the project dashboard. Static paths on purpose:
 // dynamic resolution makes the bundler trace the whole repo.
 try {
   process.loadEnvFile('../.env')
@@ -7,7 +7,7 @@ try {
   try {
     process.loadEnvFile('../../.env')
   } catch {
-    /* not present — fine */
+    /* not present. fine */
   }
 }
 
@@ -37,7 +37,7 @@ const fields = {
 }
 
 // Permissive at import: `next build` evaluates route modules without runtime
-// secrets present, and a missing value must fail the request — not the build.
+// secrets present, and a missing value must fail the request. not the build.
 export const env = z.object(fields).parse(process.env)
 
 const strictSchema = z.object({

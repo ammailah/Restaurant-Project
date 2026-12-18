@@ -10,7 +10,7 @@ import { seedMenuAndPromos, seedSettings } from './seed-core'
 async function seedAdmin() {
   const [existing] = await db.select().from(admin).where(eq(admin.username, env.ADMIN_USERNAME)).limit(1)
   if (existing) {
-    console.log(`Admin "${env.ADMIN_USERNAME}" already exists — skipping.`)
+    console.log(`Admin "${env.ADMIN_USERNAME}" already exists. skipping.`)
     return
   }
   if (env.ADMIN_PASSWORD.length < 12) {

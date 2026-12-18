@@ -54,7 +54,7 @@ export default function CartDrawer({ orderingEnabled }: { orderingEnabled: boole
             </div>
             <div className="rule my-4" />
             {lines.length === 0 ? (
-              <p style={{ color: 'var(--c-ink-soft)' }}>Nothing here yet — the chowder is very good.</p>
+              <p style={{ color: 'var(--c-ink-soft)' }}>Nothing here yet. The fries are calling.</p>
             ) : (
               <ul className="flex flex-1 flex-col gap-4 overflow-y-auto">
                 {lines.map((l) => (

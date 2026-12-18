@@ -1,6 +1,6 @@
 import { z, ZodError, type ZodType } from 'zod'
 
-// Shared error shape: { error: { code, message, fields? } } — the web client
+// Shared error shape: { error: { code, message, fields? } }. the web client
 // reads it verbatim. Kept framework-free so scripts can import it too.
 
 export class ApiError extends Error {

@@ -6,7 +6,7 @@ let ready = false
 /**
  * Applies embedded migrations exactly once per instance (bookkept in
  * applied_migrations). Multi-statement simple queries run as one implicit
- * transaction in Postgres — all or nothing.
+ * transaction in Postgres. all or nothing.
  */
 export async function ensureSchema(pool: Pool) {
   if (ready) return

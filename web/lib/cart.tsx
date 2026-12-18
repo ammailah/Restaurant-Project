@@ -37,7 +37,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(STORAGE_KEY)
       if (raw) setLines(JSON.parse(raw) as CartLine[])
     } catch {
-      /* corrupt cart — start fresh */
+      /* corrupt cart. start fresh */
     }
     setLoaded(true)
   }, [])

@@ -5,7 +5,7 @@ import { body } from '@saltline/api/lib/errors'
 import { priceCart } from '@saltline/api/lib/pricing'
 import { route } from '@saltline/api/http'
 
-// Cart preview only — the order endpoint re-prices and is authoritative.
+// Cart preview only: the order endpoint re-prices and is authoritative.
 export const POST = route({ key: 'promo', rl: [15, 600_000] }, async ({ req }) => {
   const { code, items } = await body(req, promoQuoteSchema)
   const priced = await priceCart(db, items, (code as PromoQuote['code']) || undefined)

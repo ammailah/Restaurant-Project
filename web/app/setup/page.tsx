@@ -114,7 +114,7 @@ export default function SetupPage() {
         <div className="mt-6 space-y-4">
           <p>
             Account <strong>{done.username}</strong> is ready. Add this secret to your authenticator
-            app <strong>now</strong> — it is shown only once:
+            app <strong>now</strong>. It is shown only once:
           </p>
           <p className="break-all rounded-lg bg-black/5 p-3 font-mono text-sm">{done.totpUri}</p>
           <a className="btn btn-primary inline-block" href="/admin">

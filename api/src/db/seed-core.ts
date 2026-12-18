@@ -16,7 +16,7 @@ export async function seedSettings(db: Db) {
 
 /**
  * Sample menu + starter promos (idempotent). Seeded images point at
- * web/public/menu/* — the same photos the fallback board uses — so a fresh
+ * web/public/menu/*. the same photos the fallback board uses. so a fresh
  * database has a complete, illustrated menu with zero uploads.
  */
 export async function seedMenuAndPromos(db: Db) {

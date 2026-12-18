@@ -23,7 +23,7 @@ function sniff(buf: Buffer): 'jpeg' | 'png' | 'webp' | null {
 
 /**
  * Verify magic bytes, re-encode through sharp (strips payloads/EXIF), random
- * filename, bytes live in Postgres — a serverless box has no durable disk and
+ * filename, bytes live in Postgres. a serverless box has no durable disk and
  * the image must never sit under a web root.
  */
 export async function saveImage(db: Db, buf: Buffer): Promise<string> {

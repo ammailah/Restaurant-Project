@@ -87,7 +87,7 @@ async function main() {
   const web = jar() // admin browser
   const cust = jar() // customer browser
 
-  console.log('— first-run setup —')
+  console.log('first-run setup')
   let r = await call(web, 'GET', '/api/setup')
   ok('GET /api/setup → needsSetup true', r.data.needsSetup === true, JSON.stringify(r.data))
   r = await call(web, 'POST', '/api/setup', { password: 'smoke-password-12345' })
@@ -97,7 +97,7 @@ async function main() {
   r = await call(web, 'GET', '/api/setup')
   ok('setup now closed', r.data.needsSetup === false)
 
-  console.log('— menu + state + csrf —')
+  console.log('menu + state + csrf')
   r = await call(web, 'GET', '/api/menu')
   const items = r.data.categories.flatMap((c) => c.items)
   ok('GET /api/menu → 4 categories / 12 items', r.data.categories.length === 4 && items.length === 12)
@@ -107,7 +107,7 @@ async function main() {
   r = await call(web, 'POST', '/api/admin/settings', { isOpen: true, isPaused: false }, {}, true)
   ok('POST without CSRF token rejected', r.status === 403, `got ${r.status}`)
 
-  console.log('— admin login (password + TOTP) —')
+  console.log('admin login (password + TOTP)')
   r = await call(web, 'GET', '/api/csrf')
   const csrf = r.data.token
   ok('GET /api/csrf → token', typeof csrf === 'string' && csrf.length > 10)
@@ -123,7 +123,7 @@ async function main() {
   r = await call(web, 'GET', '/api/admin/orders')
   ok('admin live board empty', r.data.orders.length === 0)
 
-  console.log('— email verification (mail sink) —')
+  console.log('email verification (mail sink)')
   const email = 'smoke@test.local'
   r = await call(cust, 'POST', '/api/verification/start', { email })
   ok('verification/start → code sent', r.status === 200 && r.data.verified === false, JSON.stringify(r.data))
@@ -134,7 +134,7 @@ async function main() {
   r = await call(cust, 'POST', '/api/verification/verify', { email, code })
   ok('verification/verify → device cookie', r.status === 200 && !!cust.get('device_id'), JSON.stringify(r.data))
 
-  console.log('— order lifecycle —')
+  console.log('order lifecycle')
   const burger = items.find((i) => i.name === 'Zinger Burger')
   const cart = [{ menuItemId: burger.id, quantity: 2, optionIds: [burger.optionGroups[0].options[1].id] }]
   r = await call(cust, 'GET', '/api/csrf')
@@ -182,7 +182,7 @@ async function main() {
   r = await call(web, 'GET', '/api/admin/orders')
   ok('admin board now shows the order', r.data.orders.length === 1 && r.data.orders[0].lines.length === 1)
 
-  console.log('— admin order actions —')
+  console.log('admin order actions')
   const oid = r.data.orders[0].id
   r = await call(web, 'POST', `/api/admin/orders/${oid}/status`, { status: 'SEEN' }, ch)
   ok('status → SEEN', r.data.status === 'SEEN', JSON.stringify(r.data))
@@ -197,7 +197,7 @@ async function main() {
   r = await call(cust, 'GET', `/api/orders/${token}`)
   ok('customer sees CANCELLED + reason', r.data.status === 'CANCELLED' && r.data.cancelReason.includes('broast'))
 
-  console.log('— idor + authz —')
+  console.log('idor + authz')
   r = await call(cust, 'GET', `/api/orders/${crypto.randomBytes(16).toString('base64url')}`)
   ok('unknown token → 404', r.status === 404)
   const cust2 = jar()

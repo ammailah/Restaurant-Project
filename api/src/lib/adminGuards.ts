@@ -3,7 +3,7 @@ import type { Db } from '../db/client'
 import { orders } from '../db/schema'
 import { ApiError } from './errors'
 
-// Orders in the cancel/edit window are invisible to admin — the kitchen never
+// Orders in the cancel/edit window are invisible to admin. the kitchen never
 // sees something that is about to change. Visible once the window is LOCKED
 // (or logically expired; `now()` is evaluated per query by Postgres).
 export const visibleToAdmin: SQL = or(

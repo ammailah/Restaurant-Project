@@ -6,7 +6,7 @@ import { ApiError } from './errors'
 import { logAudit } from './audit'
 
 // ONE state machine for order status. Every status change goes through
-// changeOrderStatus — a locked/cancelled order can't be edited or resurrected.
+// changeOrderStatus. a locked/cancelled order can't be edited or resurrected.
 const transitions: Record<OrderStatus, OrderStatus[]> = {
   RECEIVED: ['SEEN', 'PREPARING', 'READY', 'CANCELLED'],
   SEEN: ['PREPARING', 'READY', 'CANCELLED'],

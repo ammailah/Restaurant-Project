@@ -1,6 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'crypto'
 
-// Minimal RFC 6238 (SHA-1, 30s step, 6 digits) — no dependency needed.
+// Minimal RFC 6238 (SHA-1, 30s step, 6 digits). no dependency needed.
 
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
 

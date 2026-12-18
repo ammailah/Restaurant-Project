@@ -6,7 +6,7 @@ const slug = (s: string) =>
 
 // The live board comes from the API. This renders the same seeded sample menu
 // straight from the bundle so the site still works before the kitchen server is
-// connected (or during an outage) — API data always wins when reachable.
+// connected (or during an outage). API data always wins when reachable.
 export const FALLBACK_MENU: MenuCategory[] = SAMPLE_MENU.map((cat) => ({
   id: `fb-${slug(cat.category)}`,
   name: cat.category,

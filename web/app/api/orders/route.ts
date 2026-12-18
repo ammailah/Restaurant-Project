@@ -48,7 +48,7 @@ export const POST = route({ key: 'order-create', rl: [5, 600_000] }, async ({ re
   }
 
   const priced = await priceCart(db, body_.items, body_.promoCode)
-  const token = randomToken(16) // 128 bits — the order lives at an unguessable URL
+  const token = randomToken(16) // 128 bits: the order lives at an unguessable URL
   const [order] = await db
     .insert(orders)
     .values({
