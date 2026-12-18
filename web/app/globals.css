@@ -82,7 +82,7 @@ body::after {
 }
 
 .hero-title {
-  font-size: clamp(3.4rem, 10.5vw, 8.8rem);
+  font-size: clamp(2.9rem, 5.4vw, 5.8rem);
 }
 .meal-title {
   font-size: clamp(2.2rem, 5vw, 3.9rem);
@@ -268,37 +268,40 @@ body::after {
 }
 
 @media (max-width: 860px) {
-  .story-pin {
-    flex-direction: column;
-    justify-content: flex-start;
-    padding-top: 2vh;
-  }
+  /* everything stays absolute so the pinned frame is exactly one screen */
   .story-copy {
-    position: relative;
-    top: auto;
-    left: auto;
-    padding: 4vh 1.25rem 0;
+    top: 10vh;
+    left: 1.25rem;
+    right: 1.25rem;
+    width: auto;
     max-width: none;
+  }
+  .story-sub {
+    margin-top: 0.9rem;
+    font-size: 0.98rem;
   }
   .story-stage {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    margin-top: -2vh;
+    inset: 34svh 0 auto;
+    height: 44svh;
   }
   .story-svg {
-    max-height: 52svh;
+    max-height: 44svh;
   }
   .story-meal {
-    position: relative;
-    left: auto;
-    bottom: auto;
-    padding: 0 1.25rem 5vh;
+    left: 1.25rem;
+    right: 1.25rem;
+    bottom: 6vh;
+    width: auto;
     max-width: none;
+  }
+  .meal-facts {
+    gap: 0.9rem 1.6rem;
+    margin-top: 0.9rem;
   }
   .story-hint {
     right: 1.25rem;
-    bottom: 2vh;
+    bottom: 1.5vh;
+    font-size: 0.68rem;
   }
 }
 
@@ -336,26 +339,16 @@ html.night .ticker {
   }
 }
 
-/* ── menu board (the one deliberate inversion) ───────────────────────────── */
+/* ── the menu section (same light look as before) ────────────────────────── */
 
-.board {
-  background: var(--ink);
-  color: var(--cream);
-}
-html.night .board {
-  background: #06121f;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.board .kicker,
-.board .board-note {
-  color: rgba(243, 234, 216, 0.66);
+.menu-sec {
+  color: var(--ink);
 }
 .cat-index {
   font-family: 'Fraunces Variable', Georgia, serif;
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--yellow);
+  color: var(--yellow-deep);
 }
 
 /* ── menu card ───────────────────────────────────────────────────────────── */
@@ -364,29 +357,29 @@ html.night .board {
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(243, 234, 216, 0.22);
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid var(--line);
   border-radius: 22px;
   padding: 10px;
   transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
 }
 .menu-card:hover {
   transform: translateY(-5px);
-  border-color: rgba(255, 194, 28, 0.55);
-  box-shadow: 0 26px 50px rgba(3, 10, 20, 0.35);
+  border-color: rgba(237, 164, 0, 0.55);
+  box-shadow: 0 26px 50px rgba(20, 39, 58, 0.16);
 }
 .menu-card-photo {
   position: relative;
   aspect-ratio: 4 / 3;
   border-radius: 15px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(20, 39, 58, 0.06);
 }
 .menu-card h3 {
-  color: var(--cream);
+  color: var(--ink);
 }
 .menu-card .clamp-1 {
-  color: rgba(243, 234, 216, 0.7);
+  color: var(--ink-soft);
 }
 .price-pill {
   background: var(--yellow);

@@ -119,11 +119,11 @@ export default function ChefStage({
           .to('#s-chef', { keyframes: [{ y: -12, duration: 1.6 }, { y: 0, duration: 1.8, ease: 'bounce.out' }] }, 52)
           .fromTo('#s-sparkles', { opacity: 1, scale: 0.2, rotate: -40 }, { opacity: 0, scale: 1.15, rotate: 30, duration: 4, ease: 'power2.out' }, 53)
 
-          // 9. handoff: the burger lifts and travels into the meal lockup
-          .to('#s-burger', { x: 180, y: 34, scale: 1.14, duration: 9, ease: 'power2.inOut', transformOrigin: '620px 470px' }, 58)
-          .to('#s-kitchen', { y: 150, opacity: 0, duration: 6 }, 58)
+          // 9. handoff: the finished burger scrolls on into section two
+          .to('#s-burger', { x: 130, y: 70, scale: 1.2, duration: 9, ease: 'power2.inOut', transformOrigin: '620px 470px' }, 58)
+          .to('#s-kitchen', { y: 170, opacity: 0, duration: 6 }, 58)
           .to('#s-armR', { keyframes: [{ rotate: -70, duration: 1.4 }, { rotate: -95, duration: 1.4 }, { rotate: -78, duration: 1.4 }] }, 58)
-          .to('#s-chef', { x: -360, rotate: -5, opacity: 0, duration: 6 }, 60)
+          .to('#s-chef', { x: -380, rotate: -5, opacity: 0, duration: 6 }, 60)
 
           // 10. fries and drink emerge from behind the burger
           .to('#s-fries', { x: 0, y: 0, scale: 1, rotate: -6, opacity: 1, duration: 7, ease: 'back.out(1.4)' }, 66)

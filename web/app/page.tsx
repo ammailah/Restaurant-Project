@@ -108,12 +108,12 @@ export default function Home() {
         </div>
       </div>
 
-      {/* ── the board (the one inversion) ───────────────────── */}
-      <div id="menu" className="board">
+      {/* ── the board ───────────────────────────────────────── */}
+      <div id="menu" className="menu-sec">
         <div className="mx-auto max-w-[1400px] px-5 pb-24 pt-20 md:px-10">
           <div className="reveal flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="display section-title">The board</h2>
-            <p className="board-note max-w-xs text-sm">
+            <p className="max-w-xs text-sm" style={{ color: 'var(--c-ink-soft)' }}>
               Prices are per item. Tell us about allergies in the notes and we&apos;ll call if we
               need to.
             </p>
@@ -124,10 +124,7 @@ export default function Home() {
               <div className="reveal flex items-baseline gap-5">
                 <span className="cat-index">{String(ci + 1).padStart(2, '0')}</span>
                 <h3 className="display text-4xl md:text-6xl">{cat.name}</h3>
-                <div
-                  className="h-px flex-1"
-                  style={{ background: 'rgba(243, 234, 216, 0.25)' }}
-                />
+                <div className="h-px flex-1" style={{ background: 'var(--c-line)' }} />
               </div>
               <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {cat.items.map((item) => (
