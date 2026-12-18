@@ -31,13 +31,13 @@ export default function ChefStage({
       const q = (s: string) => el.querySelector<SVGGElement | HTMLElement>(s)
       ctx = gsap.context(() => {
         // ── start states (elements are drawn at their final homes) ──────────
-        gsap.set(q('#s-bunBottom'), { x: -540, y: -30, rotate: -12 })
-        gsap.set(q('#s-patty'), { x: 520, y: -70, rotate: 10 })
-        gsap.set(q('#s-cheese'), { x: 430, y: -150, rotate: 24 })
+        gsap.set(q('#s-bunBottom'), { x: -500, y: 26, rotate: -8 })
+        gsap.set(q('#s-patty'), { x: 380, y: 34, rotate: 8 })
+        gsap.set(q('#s-cheese'), { x: 260, y: -120, rotate: 20, autoAlpha: 0 })
         gsap.set(q('#s-sauce'), { opacity: 0, strokeDasharray: 460, strokeDashoffset: 460 })
-        gsap.set(q('#s-lettuce'), { x: -420, y: -140, rotate: -18 })
-        gsap.set(q('#s-tomato'), { x: -500, y: -100, rotate: 16 })
-        gsap.set(q('#s-bunTop'), { y: -430, rotate: -8 })
+        gsap.set(q('#s-lettuce'), { x: -420, y: -140, rotate: -18, autoAlpha: 0 })
+        gsap.set(q('#s-tomato'), { x: -500, y: -100, rotate: 16, autoAlpha: 0 })
+        gsap.set(q('#s-bunTop'), { y: -430, rotate: -8, autoAlpha: 0 })
         gsap.set(q('#s-fries'), { x: 230, y: 60, scale: 0.5, opacity: 0, rotate: 12 })
         gsap.set(q('#s-drink'), { x: -210, y: 60, scale: 0.5, opacity: 0, rotate: -10 })
         gsap.set(q('#s-shadow'), { opacity: 0 })
@@ -46,6 +46,8 @@ export default function ChefStage({
         gsap.set(q('#s-steam'), { opacity: 0, y: 10 })
         gsap.set(q('#s-mealCopy'), { opacity: 0, y: 44 })
         gsap.set(q('#s-mealCopy')!.children, { opacity: 0, y: 26 })
+        // arms swing from the shoulder, not their middles
+        gsap.set([q('#s-armL'), q('#s-armR')], { transformOrigin: '50% 8%' })
 
         const land = (target: string) =>
           gsap
@@ -78,7 +80,7 @@ export default function ChefStage({
 
           // 3. patty, off the grill with steam
           .to('#s-armL', { rotate: 50, duration: 3 }, 12)
-          .to('#s-patty', { x: 0, duration: 6 }, 13)
+          .to('#s-patty', { x: 0, rotate: 0, duration: 6 }, 13)
           .to('#s-patty', { keyframes: [{ y: -130, duration: 3, ease: 'power2.out' }, { y: 0, duration: 3, ease: 'power2.in' }] }, 13)
           .to('#s-steam', { opacity: 0.55, y: -40, duration: 3 }, 14)
           .to('#s-steam', { opacity: 0, y: -90, duration: 4 }, 18)
@@ -87,16 +89,16 @@ export default function ChefStage({
 
           // 4. cheese draped over the patty, with a soft melt
           .to('#s-armR', { rotate: -46, duration: 3 }, 21)
-          .to('#s-cheese', { x: 0, y: 0, rotate: 0, duration: 6, ease: 'power2.out' }, 22)
+          .to('#s-cheese', { x: 0, y: 0, rotate: 0, autoAlpha: 1, duration: 6, ease: 'power2.out' }, 22)
           .to('#s-cheese', { scaleY: 1.16, transformOrigin: '50% 100%', duration: 1.6, ease: 'power2.out' }, 27)
           .to('#s-cheese', { scaleY: 1, duration: 1.6, ease: 'power2.inOut' }, 28.6)
           .to('#s-armR', { rotate: -16, duration: 3 }, 27)
 
           // 5. lettuce and tomato, tossed in from the left
           .to('#s-armL', { rotate: 46, duration: 3 }, 28)
-          .to('#s-lettuce', { x: 0, y: 0, rotate: 0, duration: 6, ease: 'power2.out' }, 29)
+          .to('#s-lettuce', { x: 0, y: 0, rotate: 0, autoAlpha: 1, duration: 6, ease: 'power2.out' }, 29)
           .to('#s-armL', { rotate: 54, duration: 3 }, 33)
-          .to('#s-tomato', { x: 0, y: 0, rotate: 0, duration: 6, ease: 'power2.out' }, 34)
+          .to('#s-tomato', { x: 0, y: 0, rotate: 0, autoAlpha: 1, duration: 6, ease: 'power2.out' }, 34)
           .to('#s-armL', { rotate: 26, duration: 3 }, 39)
 
           // 6. sauce drizzle, drawn on
@@ -107,9 +109,10 @@ export default function ChefStage({
 
           // 7. the crown: bun top drops, lands with weight
           .to('#s-armR', { rotate: -62, duration: 3 }, 44)
+          .to('#s-bunTop', { autoAlpha: 1, duration: 0.6 }, 44)
           .to('#s-bunTop', { y: 0, rotate: 0, duration: 5, ease: 'power2.in' }, 45)
           .add(land('#s-bunTop'), 50)
-          .fromTo('#s-ring', { opacity: 0.5, scale: 0.2 }, { opacity: 0, scale: 1.7, duration: 2.4, ease: 'power2.out' }, 50)
+          .fromTo('#s-ring', { opacity: 0.5, scale: 0.2 }, { opacity: 0, scale: 1.7, duration: 2.4, ease: 'power2.out', immediateRender: false }, 50)
 
           // 8. chef celebrates
           .to('#s-armR', { rotate: -96, duration: 3, ease: 'back.out(1.6)' }, 52)
@@ -117,7 +120,7 @@ export default function ChefStage({
           .to('#s-smile', { scaleY: 1.3, transformOrigin: '50% 0%', duration: 3 }, 52)
           .to('#s-brows', { y: -5, duration: 3 }, 52)
           .to('#s-chef', { keyframes: [{ y: -12, duration: 1.6 }, { y: 0, duration: 1.8, ease: 'bounce.out' }] }, 52)
-          .fromTo('#s-sparkles', { opacity: 1, scale: 0.2, rotate: -40 }, { opacity: 0, scale: 1.15, rotate: 30, duration: 4, ease: 'power2.out' }, 53)
+          .fromTo('#s-sparkles', { opacity: 1, scale: 0.2, rotate: -40 }, { opacity: 0, scale: 1.15, rotate: 30, duration: 4, ease: 'power2.out', immediateRender: false }, 53)
 
           // 9. handoff: the finished burger scrolls on into section two
           .to('#s-burger', { x: 130, y: 70, scale: 1.2, duration: 9, ease: 'power2.inOut', transformOrigin: '620px 470px' }, 58)
@@ -126,7 +129,7 @@ export default function ChefStage({
           .to('#s-chef', { x: -380, rotate: -5, opacity: 0, duration: 6 }, 60)
 
           // 10. fries and drink emerge from behind the burger
-          .to('#s-fries', { x: 0, y: 0, scale: 1, rotate: -6, opacity: 1, duration: 7, ease: 'back.out(1.4)' }, 66)
+          .to('#s-fries', { x: -170, y: 0, scale: 1, rotate: -6, opacity: 1, duration: 7, ease: 'back.out(1.4)' }, 66)
           .to('#s-drink', { x: 0, y: 0, scale: 1, rotate: 5, opacity: 1, duration: 7, ease: 'back.out(1.4)' }, 68)
           .to('#s-shadow', { opacity: 1, duration: 5 }, 68)
 

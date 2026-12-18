@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* ───────────────────────────────────────────────────────────────────────────
    SALTY'S design system. One warm cream canvas, deep ink, a single yellow
    accent and a coral whisper. Depth comes from line, shadow, glow and grain,
@@ -191,7 +195,7 @@ body::after {
   z-index: 3;
   top: 11vh;
   left: clamp(1.25rem, 6vw, 6rem);
-  max-width: 30rem;
+  width: min(30rem, 34%);
 }
 .story-sub {
   margin-top: 1.4rem;
@@ -202,13 +206,14 @@ body::after {
 }
 .story-stage {
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 42%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .story-svg {
-  width: min(96vw, 1180px);
+  width: 100%;
+  max-width: 1050px;
   height: auto;
   max-height: 82svh;
   overflow: visible;
@@ -285,6 +290,8 @@ body::after {
     height: 44svh;
   }
   .story-svg {
+    width: 96vw;
+    max-width: none;
     max-height: 44svh;
   }
   .story-meal {
