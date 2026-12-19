@@ -124,17 +124,21 @@ export default function ItemModal({
           </div>
         )}
 
-        <div className="flex items-baseline justify-between gap-3 px-1 pt-4">
-          <h2 className="display text-3xl leading-tight">{item.name}</h2>
-          <p className="menu-card-price whitespace-nowrap">{money(item.priceCents)}</p>
-        </div>
-        {item.description && (
-          <p className="px-1 pt-2 text-base leading-relaxed" style={{ color: 'var(--c-ink-soft)' }}>
-            {item.description}
-          </p>
-        )}
+        <div className="modal-body">
+          <div className="flex items-baseline justify-between gap-3 px-1 pt-3">
+            <h2 className="display text-3xl leading-tight">{item.name}</h2>
+            <p className="menu-card-price whitespace-nowrap">{money(item.priceCents)}</p>
+          </div>
+          {item.description && (
+            <p
+              className="px-1 pt-2 text-base leading-relaxed"
+              style={{ color: 'var(--c-ink-soft)' }}
+            >
+              {item.description}
+            </p>
+          )}
 
-        <div className="flex flex-col gap-4 px-1 pb-1 pt-4">
+          <div className="flex flex-col gap-4 px-1 pb-1 pt-4">
           {item.optionGroups.map((g) => (
             <fieldset key={g.id} className="flex flex-col gap-2">
               <legend
@@ -211,6 +215,7 @@ export default function ItemModal({
                 {item.isSoldOut ? 'Sold out' : added ? 'Added' : `Add · ${money(unitPriceCents * qty)}`}
               </span>
             </button>
+          </div>
           </div>
         </div>
       </div>

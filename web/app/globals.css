@@ -193,7 +193,8 @@ body::after {
 .story-copy {
   position: absolute;
   z-index: 3;
-  top: 11vh;
+  top: 50%;
+  translate: 0 -50%;
   left: clamp(1.25rem, 6vw, 6rem);
   width: min(30rem, 34%);
 }
@@ -204,25 +205,71 @@ body::after {
   color: var(--ink-soft);
   max-width: 26rem;
 }
-.story-stage {
-  position: absolute;
+/* the canvas rides in a viewport layer, then parks in the meal slot */
+.story-layer {
+  position: fixed;
   inset: 0;
-  z-index: 2;
+  z-index: 40;
   pointer-events: none;
 }
 .story-canvas {
   position: absolute;
   left: 67%;
-  top: 54%;
+  top: 52%;
   width: min(46vw, 620px);
   height: auto;
+  transform: translate(-50%, -50%);
 }
-.story-meal {
+.story-canvas canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ── the meal section (the burger lands here) ─────────────────────────── */
+
+.meal {
+  position: relative;
+  min-height: 92svh;
+  display: flex;
+  align-items: center;
+}
+.meal-glow {
   position: absolute;
-  z-index: 3;
-  right: clamp(1.25rem, 6vw, 6rem);
-  top: 15vh;
-  width: min(27rem, 36%);
+  inset: -20% -10% auto;
+  height: 120%;
+  background: radial-gradient(58% 52% at 38% 46%, rgba(255, 194, 28, 0.14), transparent 70%);
+  pointer-events: none;
+}
+.meal-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+  padding: 6rem clamp(1.25rem, 6vw, 6rem);
+}
+.meal-slot {
+  position: relative;
+  height: min(54vh, 540px);
+  display: grid;
+  place-items: center;
+}
+.meal-slot .story-canvas {
+  left: 50%;
+  top: 50%;
+  width: min(46vw, 620px);
+  transform: translate(-50%, -50%) scale(1.12);
+}
+.meal-still {
+  display: block;
+  width: min(84vw, 480px);
+  height: auto;
+}
+.meal-copy {
+  max-width: 30rem;
 }
 .meal-facts {
   display: flex;
@@ -272,10 +319,10 @@ body::after {
 }
 
 @media (max-width: 1023px) {
-  /* everything stays absolute so the pinned frame is exactly one screen;
-     on mobile and tablet the copy sits on top and the animation at the bottom */
+  /* copy on top with room to breathe, animation at the bottom */
   .story-copy {
-    top: 8vh;
+    top: 12vh;
+    translate: none;
     left: 1.25rem;
     right: 1.25rem;
     width: auto;
@@ -287,14 +334,22 @@ body::after {
   }
   .story-canvas {
     left: 50%;
-    top: 70%;
-    width: min(84vw, 560px);
+    top: 69%;
+    width: min(88vw, 620px);
   }
-  .story-meal {
-    top: 8vh;
-    left: 1.25rem;
-    right: 1.25rem;
-    width: auto;
+  .meal-inner {
+    grid-template-columns: 1fr;
+    padding: 3.5rem 1.25rem 4rem;
+    gap: 1.6rem;
+  }
+  .meal-slot {
+    height: min(42vh, 430px);
+  }
+  .meal-slot .story-canvas {
+    width: min(80vw, 520px);
+    transform: translate(-50%, -50%);
+  }
+  .meal-copy {
     max-width: none;
   }
   .meal-facts {
@@ -414,14 +469,15 @@ html.night .ticker {
   z-index: 90;
   background: rgba(10, 20, 32, 0.55);
   backdrop-filter: blur(6px);
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 1rem;
 }
 .modal-panel {
   position: relative;
   width: 100%;
-  max-width: 580px;
+  max-width: min(580px, calc(100vw - 2rem));
   max-height: 88svh;
   overflow-y: auto;
   background: var(--cream);
@@ -450,6 +506,28 @@ html.night .ticker {
   font-size: 1.4rem;
   line-height: 1;
   cursor: pointer;
+}
+
+@media (min-width: 768px) {
+  /* two columns: the product photo fills the left, the details live right */
+  .modal-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: 1.5rem;
+    max-width: min(880px, calc(100vw - 2rem));
+    padding: 1.25rem 1.25rem 1.5rem;
+    align-items: stretch;
+  }
+  .modal-panel .menu-card-photo {
+    aspect-ratio: auto;
+    min-height: 26rem;
+    border-radius: 18px;
+  }
+  .modal-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
 }
 
 /* ── closed-state sign ───────────────────────────────────────────────────── */
