@@ -206,26 +206,23 @@ body::after {
 }
 .story-stage {
   position: absolute;
-  inset: 0 0 0 42%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
 }
-.story-svg {
-  width: 100%;
-  max-width: 1050px;
+.story-canvas {
+  position: absolute;
+  left: 67%;
+  top: 54%;
+  width: min(46vw, 620px);
   height: auto;
-  max-height: 82svh;
-  overflow: hidden;
-  border-radius: 28px;
-  box-shadow: 0 32px 90px rgba(20, 39, 58, 0.18), 0 4px 16px rgba(20, 39, 58, 0.08);
 }
 .story-meal {
   position: absolute;
   z-index: 3;
-  left: clamp(1.25rem, 6vw, 6rem);
-  bottom: 9vh;
-  max-width: 24rem;
+  right: clamp(1.25rem, 6vw, 6rem);
+  top: 15vh;
+  width: min(27rem, 36%);
 }
 .meal-facts {
   display: flex;
@@ -274,10 +271,11 @@ body::after {
   }
 }
 
-@media (max-width: 860px) {
-  /* everything stays absolute so the pinned frame is exactly one screen */
+@media (max-width: 1023px) {
+  /* everything stays absolute so the pinned frame is exactly one screen;
+     on mobile and tablet the copy sits on top and the animation at the bottom */
   .story-copy {
-    top: 10vh;
+    top: 8vh;
     left: 1.25rem;
     right: 1.25rem;
     width: auto;
@@ -287,19 +285,15 @@ body::after {
     margin-top: 0.9rem;
     font-size: 0.98rem;
   }
-  .story-stage {
-    inset: 34svh 0 auto;
-    height: 44svh;
-  }
-  .story-svg {
-    width: 96vw;
-    max-width: none;
-    max-height: 44svh;
+  .story-canvas {
+    left: 50%;
+    top: 70%;
+    width: min(84vw, 560px);
   }
   .story-meal {
+    top: 8vh;
     left: 1.25rem;
     right: 1.25rem;
-    bottom: 6vh;
     width: auto;
     max-width: none;
   }
