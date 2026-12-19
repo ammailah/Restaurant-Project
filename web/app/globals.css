@@ -233,6 +233,7 @@ body::after {
   min-height: 92svh;
   display: flex;
   align-items: center;
+  overflow: clip;
 }
 .meal-glow {
   position: absolute;

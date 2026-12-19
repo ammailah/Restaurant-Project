@@ -26,12 +26,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <span className="display text-2xl">Salty&apos;s</span>
               <span className="kicker">Kitchen</span>
             </Link>
-            <nav className="flex flex-wrap gap-1.5">
+            <nav className="flex flex-wrap gap-1 sm:gap-1.5">
               {links.map(([href, label]) => (
                 <Link
                   key={href}
                   href={href}
-                  className={`rounded-full px-4 py-2 text-base font-semibold transition-colors ${
+                  className={`rounded-full px-3 py-1.5 text-sm font-semibold transition-colors sm:px-4 sm:py-2 sm:text-base ${
                     path.startsWith(href) ? 'admin-chip-on' : 'muted'
                   }`}
                 >
