@@ -14,7 +14,9 @@ place pickup orders (cash at the counter), and one admin dashboard for the kitch
   scripts (`migrate`, `seed`). Every body/query/param is zod-validated; every price is
   calculated server-side.
 
-See [SECURITY.md](SECURITY.md) for the threat model and deploy-time requirements.
+See [REQUIREMENTS.md](REQUIREMENTS.md) for the functional and non-functional project
+requirements, and [SECURITY.md](SECURITY.md) for the threat model and deploy-time
+requirements.
 
 ## Stack
 
